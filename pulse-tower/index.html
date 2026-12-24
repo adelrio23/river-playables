@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="https://www.youtube.com/game_api/v1"></script>
+  <script src="./yt-playable-bridge.js"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pulse Tower</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,4 28,11 16,18 4,11' fill='%23FF7E5F'/%3E%3Cpolygon points='4,11 16,18 16,28 4,21' fill='%23FF6B6B'/%3E%3Cpolygon points='28,11 16,18 16,28 28,21' fill='%2322D3EE'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme-marble.css" />
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Pulse Tower 3D Isometric Tower"></canvas>
+
+  <!-- TITLE / HOME SCREEN -->
+  <section id="home-screen" class="screen active" aria-hidden="false">
+    <header class="top-bar">
+      <div class="pill-stat" id="homeBestPill">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFD86B" d="M6 4h12v3a5 5 0 0 1-4 4.9V15h3v2H7v-2h3v-3.1A5 5 0 0 1 6 7V4zm-2 1h2v3a3 3 0 0 1-2-3zm14 0h2a3 3 0 0 1-2 3V5z"/></svg>
+        <span class="pill-lbl">BEST</span>
+        <strong id="homeBestVal">0</strong>
+      </div>
+      <div class="top-right">
+        <button class="coin-pill" id="homeCoinBtn" type="button" aria-label="Open Shop">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF29C"/><stop offset="50%" stop-color="#FFB830"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><circle cx="12" cy="12" r="10" fill="url(#cg1)" stroke="#FFF6B8" stroke-width="1.5"/><polygon points="12,6.5 16.5,12 12,17.5 7.5,12" fill="#FFF7CC" opacity="0.9"/></svg>
+          <strong id="homeCoinVal">150</strong>
+          <span class="plus-chip">+</span>
+        </button>
+        <button class="icon-btn" id="homeHelpBtn" type="button" aria-label="How to Play">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path fill="currentColor" d="M10.9 14.3h2.1v-.5c0-1.1.7-1.6 1.5-2.2.9-.7 1.6-1.4 1.6-2.7 0-2-1.6-3.4-4-3.4-2.2 0-3.8 1.2-4 3.2h2.2c.1-.9.8-1.4 1.7-1.4 1 0 1.7.6 1.7 1.5 0 .8-.5 1.2-1.3 1.8-1 .7-1.5 1.4-1.5 2.9v.8zm1.1 3.7a1.35 1.35 0 1 0 0-2.7 1.35 1.35 0 0 0 0 2.7z"/></svg>
+        </button>
+        <button class="icon-btn" id="homeSoundBtn" type="button" aria-label="Toggle Sound">
+          <svg class="ico sound-on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm-2.5-8.5v2.1A7 7 0 0 1 18.5 12 7 7 0 0 1 14 18.4v2.1A9 9 0 0 0 20.5 12 9 9 0 0 0 14 3.5z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="home-hero">
+      <div class="brand-badge">3D ISOMETRIC ARCADE</div>
+      <h1 class="game-title">PULSE TOWER</h1>
+      <p class="game-subtitle">ARCHITECTURAL DROP</p>
+      <p class="hero-tagline">Echo Shards Rebuild Width • Blueprints Award Stars</p>
+    </div>
+
+    <div class="home-actions">
+      <button class="btn-primary btn-play" id="playBtn" type="button">
+        <svg class="ico-lg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg>
+        <span>TAP TO PLAY</span>
+      </button>
+      <div class="home-sub-row">
+        <button class="btn-secondary" id="homeShopBtn" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7V6a5 5 0 0 1 10 0v1h3l-1.2 13H5.2L4 7h3zm2 0h6V6a3 3 0 0 0-6 0v1z"/></svg>
+          <span>SHOP &amp; SKINS</span>
+        </button>
+        <button class="btn-secondary" id="homeMissionsBtn" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#5CF2FF" d="M12 2l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg>
+          <span>MISSIONS</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACTIVE GAMEPLAY HUD -->
+  <section id="game-screen" class="screen" aria-hidden="true" inert>
+    <header class="top-bar hud-top">
+      <div class="hud-left">
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="2.4" rx="1.2" fill="currentColor"/><rect x="4" y="10.8" width="16" height="2.4" rx="1.2" fill="currentColor"/><rect x="4" y="15.6" width="16" height="2.4" rx="1.2" fill="currentColor"/></svg>
+        </button>
+        <div class="biome-pill" id="biomePill">Sunlit Marble Terrace</div>
+      </div>
+      <div class="top-right">
+        <button class="coin-pill" id="hudCoinBtn" type="button" aria-label="Open Shop">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="url(#cg1)" stroke="#FFF6B8" stroke-width="1.5"/><polygon points="12,6.5 16.5,12 12,17.5 7.5,12" fill="#FFF7CC" opacity="0.9"/></svg>
+          <strong id="hudCoinVal">150</strong>
+          <span class="plus-chip">+</span>
+        </button>
+        <button class="icon-btn" id="helpBtn" type="button" aria-label="How to Play">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path fill="currentColor" d="M10.9 14.3h2.1v-.5c0-1.1.7-1.6 1.5-2.2.9-.7 1.6-1.4 1.6-2.7 0-2-1.6-3.4-4-3.4-2.2 0-3.8 1.2-4 3.2h2.2c.1-.9.8-1.4 1.7-1.4 1 0 1.7.6 1.7 1.5 0 .8-.5 1.2-1.3 1.8-1 .7-1.5 1.4-1.5 2.9v.8zm1.1 3.7a1.35 1.35 0 1 0 0-2.7 1.35 1.35 0 0 0 0 2.7z"/></svg>
+        </button>
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="Toggle Sound">
+          <svg class="ico sound-on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm-2.5-8.5v2.1A7 7 0 0 1 18.5 12 7 7 0 0 1 14 18.4v2.1A9 9 0 0 0 20.5 12 9 9 0 0 0 14 3.5z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="hud-score-cluster">
+      <div class="score-big" id="scoreValue">0</div>
+      <div class="streak-pill hidden" id="streakPill">PERFECT x1</div>
+      <div class="active-buff-row" id="activeBuffRow"></div>
+    </div>
+
+    <!-- §9.1 once-ever first-tap cue: absolute floating overlay, pointer-events none -->
+    <div class="coach-cue hidden" id="coachCue" aria-hidden="true">
+      <span class="coach-ring"></span>
+      <span class="coach-text">TAP TO DROP SLAB</span>
+    </div>
+
+    <!-- Persistent Bottom Power-Up Tray -->
+    <div class="powerup-tray" id="powerupTray">
+      <button class="pw-btn" id="pwAnchor" type="button" aria-label="Gravity-Anchor Power-Up">
+        <span class="pw-badge" id="pwAnchorBadge">2</span>
+        <svg class="pw-ico" viewBox="0 0 28 28" aria-hidden="true">
+          <path fill="none" stroke="#5CF2FF" stroke-width="3" stroke-linecap="round" d="M8 6v9a6 6 0 0 0 12 0V6"/>
+          <rect x="6" y="4" width="4" height="4" rx="1" fill="#FFF"/>
+          <rect x="18" y="4" width="4" height="4" rx="1" fill="#FFF"/>
+        </svg>
+        <span class="pw-name">ANCHOR</span>
+      </button>
+
+      <button class="pw-btn" id="pwSlowmo" type="button" aria-label="Slow-Mo Pulse Power-Up">
+        <span class="pw-badge" id="pwSlowmoBadge">2</span>
+        <svg class="pw-ico" viewBox="0 0 28 28" aria-hidden="true">
+          <circle cx="14" cy="15" r="8.5" fill="none" stroke="#C98BFF" stroke-width="2.6"/>
+          <path stroke="#FFF" stroke-width="2.5" stroke-linecap="round" d="M14 10v5l3.5 2"/>
+          <rect x="11" y="3" width="6" height="2.4" rx="1.2" fill="#C98BFF"/>
+        </svg>
+        <span class="pw-name">SLOW-MO</span>
+      </button>
+
+      <button class="pw-btn pw-echo" id="pwEcho" type="button" aria-label="Echo Pulse Width Rebuild">
+        <span class="pw-badge echo-badge" id="pwEchoBadge">0/3</span>
+        <svg class="pw-ico" viewBox="0 0 28 28" aria-hidden="true">
+          <polygon points="14,3 23,14 14,25 5,14" fill="none" stroke="#00A9B8" stroke-width="2.4"/>
+          <polygon points="14,8 19,14 14,20 9,14" fill="#FF7E5F"/>
+        </svg>
+        <span class="pw-name">ECHO PULSE</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- GAME OVER / REVIVE MODAL -->
+  <div id="gameover-modal" class="modal-backdrop hidden" aria-hidden="true" inert>
+    <div class="modal-card gameover-card">
+      <div class="go-eyebrow" id="goEyebrow">TOWER COMPLETE</div>
+      <h2 class="go-score" id="goScore">0</h2>
+      <div class="go-stats-grid">
+        <div class="go-stat"><span>BEST</span><strong id="goBest">0</strong></div>
+        <div class="go-stat"><span>FLOORS</span><strong id="goFloors">0</strong></div>
+        <div class="go-stat"><span>PERFECTS</span><strong id="goPerfects">0</strong></div>
+        <div class="go-stat"><span>COINS</span><strong id="goCoins">+0</strong></div>
+      </div>
+
+      <div id="goMissionBanner" class="mission-banner hidden"></div>
+
+      <!-- Revive / Continue Section -->
+      <div id="reviveBox" class="revive-box">
+        <div class="revive-title">CONTINUE WITH SAFE WIDTH + ANCHOR</div>
+        <div class="revive-btns">
+          <button class="btn-revive-ad" id="reviveAdBtn" type="button">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg>
+            <span>WATCH AD: REVIVE FREE</span>
+          </button>
+          <button class="btn-revive-coin" id="reviveCoinBtn" type="button">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="url(#cg1)"/></svg>
+            <span>130 COINS</span>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn-double-coins" id="doubleCoinsBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg>
+        <span>WATCH AD FOR 2x COINS</span>
+      </button>
+
+      <button class="btn-primary btn-play-again" id="playAgainBtn" type="button">PLAY AGAIN</button>
+
+      <div class="go-footer-row">
+        <button class="btn-ghost" id="goShopBtn" type="button">SHOP &amp; SKINS</button>
+        <button class="btn-ghost" id="goMenuBtn" type="button">MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP & CUSTOMIZE MODAL -->
+  <div id="shop-modal" class="modal-backdrop hidden" aria-hidden="true" inert>
+    <div class="modal-card shop-card">
+      <div class="modal-header shop-header">
+        <div>
+          <div class="gallery-eyebrow">ARCHITECTURAL GALLERY</div>
+          <h2 class="modal-title">PULSE VAULT</h2>
+          <div class="shop-balance">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="url(#cg1)"/></svg>
+            <strong id="shopCoinVal">150</strong>
+            <span>COINS</span>
+          </div>
+        </div>
+        <button class="icon-btn close-btn" id="shopCloseBtn" type="button" aria-label="Close Shop">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tabStoreBtn" type="button">STORE</button>
+        <button class="tab-btn" id="tabSkinsBtn" type="button">SKINS</button>
+        <button class="tab-btn" id="tabMissionsBtn" type="button">MISSIONS</button>
+      </div>
+
+      <div class="shop-scroll">
+        <div id="shopStorePane" class="tab-pane active">
+          <div class="gallery-section">DAILY OFFERING</div>
+          <div class="free-ad-card">
+            <div class="free-ad-info">
+              <strong>FREE COIN DROP</strong>
+              <span>Watch a short video for +35 Pulse Coins</span>
+            </div>
+            <button class="btn-mini-cyan" id="freeCoinsAdBtn" type="button">+35 FREE</button>
+          </div>
+          <div class="gallery-section">COIN EXHIBITS &amp; PASSES</div>
+          <div id="iapList" class="iap-list"></div>
+          <button class="btn-restore" id="restoreBtn" type="button">Restore Purchases</button>
+        </div>
+
+        <div id="shopSkinsPane" class="tab-pane">
+          <div id="skinsList" class="skins-list"></div>
+        </div>
+
+        <div id="shopMissionsPane" class="tab-pane">
+          <div id="missionsList" class="missions-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY (?) MODAL -->
+  <div id="help-modal" class="modal-backdrop hidden" aria-hidden="true" inert>
+    <div class="modal-card help-card">
+      <div class="modal-header">
+        <h2 class="modal-title">HOW TO PLAY</h2>
+        <button class="icon-btn close-btn" id="helpCloseBtn" type="button" aria-label="Close Help">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="help-rules">
+        <div class="help-rule">
+          <div class="help-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true"><polygon points="18,6 32,14 18,22 4,14" fill="#5CF2FF"/><polygon points="4,14 18,22 18,30 4,22" fill="#3B82F6"/><polygon points="32,14 18,22 18,30 32,22" fill="#1D4ED8"/></svg>
+          </div>
+          <div>
+            <strong>1. Tap to Drop</strong>
+            <p>Tap anywhere when the gliding slab aligns directly over the tower. Overhangs slice off.</p>
+          </div>
+        </div>
+        <div class="help-rule">
+          <div class="help-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true"><polygon points="18,4 22,14 33,18 22,22 18,32 14,22 3,18 14,14" fill="#FF6BFF"/><circle cx="18" cy="18" r="5" fill="#FFF"/></svg>
+          </div>
+          <div>
+            <strong>2. 5 Perfects = Pulse-Expand</strong>
+            <p>Chain 5 Perfect drops to expand your slab wider and ignite 2x Prism Overdrive.</p>
+          </div>
+        </div>
+        <div class="help-rule">
+          <div class="help-icon">
+            <svg viewBox="0 0 36 36" aria-hidden="true"><path fill="none" stroke="#FFD86B" stroke-width="3.5" stroke-linecap="round" d="M10 8v12a8 8 0 0 0 16 0V8"/><rect x="8" y="6" width="4" height="4" rx="1" fill="#FFF"/><rect x="24" y="6" width="4" height="4" rx="1" fill="#FFF"/></svg>
+          </div>
+          <div>
+            <strong>3. Echo Shards &amp; Blueprint Floors</strong>
+            <p>Sliced overhangs orbit as Echo Shards — tap Echo Pulse at 3+ shards to rebuild width. Match Blueprints every 10 floors for Bonus Stars &amp; terrace trim!</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary" id="helpGotItBtn" type="button">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- BOOSTER OFFER MODAL (§14.4 rewarded-ad fallback) -->
+  <div id="booster-modal" class="modal-backdrop hidden" aria-hidden="true" inert>
+    <div class="modal-card booster-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="boosterOfferTitle">GRAVITY-ANCHOR</h2>
+        <button class="icon-btn close-btn" id="boosterCloseBtn" type="button" aria-label="Close">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="booster-text" id="boosterOfferText"></p>
+      <button class="btn-revive-ad booster-ad" id="boosterAdBtn" type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg>
+        <span>WATCH AD: 1 FREE USE</span>
+      </button>
+      <div class="go-footer-row">
+        <button class="btn-ghost" id="boosterCoinBtn" type="button">80 COINS</button>
+        <button class="btn-ghost" id="boosterShopBtn" type="button">OPEN SHOP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

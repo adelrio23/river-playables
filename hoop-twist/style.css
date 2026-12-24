@@ -1,0 +1,1284 @@
+/* ==========================================================================
+   Hoop Twist — Deep Forest Emerald & Warm Brushed Gold Velvet Craft UI
+   100% Offline Bundled Fonts (Fraunces + Plus Jakarta Sans)
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('fonts/Fraunces-Variable.woff2') format('woff2');
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('fonts/PlusJakartaSans-Variable.woff2') format('woff2');
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --emerald-950: #061A15;
+  --emerald-900: #0A241D;
+  --emerald-850: #0C2E24;
+  --emerald-800: #113B2F;
+  --emerald-700: #185140;
+  --emerald-600: #216B54;
+
+  --brass-light: #F7E2A0;
+  --brass-mid: #E8C46A;
+  --brass-deep: #C99A3B;
+  --brass-dark: #7A5413;
+
+  --jade-glow: #5CF2B8;
+  --ivory: #F8F3E6;
+  --ivory-muted: #BDD3C7;
+
+  --safe-top: env(safe-area-inset-top, 16px);
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--emerald-950);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  touch-action: none;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.hidden { display: none !important; }
+
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.screen.active {
+  opacity: 1;
+}
+
+/* ==================== BRASS CONTROLS & MEDALLIONS ==================== */
+.brass-medallion {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(20, 69, 54, 0.92), rgba(8, 31, 24, 0.96));
+  border: 1.5px solid rgba(232, 196, 106, 0.52);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(247, 226, 160, 0.32);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.brass-medallion:active {
+  transform: scale(0.95);
+}
+
+.brass-medallion.compact {
+  padding: 5px 11px 5px 7px;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.ico-coin {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.ico-coin.small {
+  width: 20px;
+  height: 20px;
+}
+
+.ico-coin svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pill-plus {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--brass-light), var(--brass-deep));
+  color: #241604;
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.brass-icon-btn {
+  pointer-events: auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(232, 196, 106, 0.44);
+  background: linear-gradient(180deg, rgba(22, 72, 56, 0.90), rgba(9, 34, 27, 0.96));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(247, 226, 160, 0.28);
+  color: var(--brass-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease;
+}
+
+.brass-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.brass-icon-btn svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* ==================== HOME SCREEN (EMERALD & BRASS CRAFT) ==================== */
+#home-screen {
+  padding: calc(var(--safe-top) + 12px) 20px calc(var(--safe-bottom) + 22px);
+  justify-content: space-between;
+  align-items: center;
+}
+
+.home-top {
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.home-top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-hero {
+  text-align: center;
+  margin-top: 8px;
+  max-width: 520px;
+}
+
+.crest-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.crest-rule {
+  width: 26px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--brass-mid), transparent);
+}
+
+.crest-diamond {
+  width: 6px;
+  height: 6px;
+  background: var(--brass-light);
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px rgba(247, 226, 160, 0.6);
+}
+
+.crest-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.20em;
+  color: var(--brass-light);
+}
+
+.brand-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(46px, 12vw, 68px);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  text-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+}
+
+.title-hoop {
+  background: linear-gradient(180deg, #FFFDF5 0%, #F7E2A0 55%, #C99A3B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.title-twist {
+  background: linear-gradient(180deg, #C7FFE8 0%, #5CF2B8 58%, #1CA877 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-sub {
+  margin: 10px auto 0;
+  max-width: 340px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ivory-muted);
+  font-weight: 500;
+}
+
+.home-spacer {
+  flex: 1;
+  min-height: 180px;
+}
+
+.home-console {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+/* Primary Warm Brushed Gold CTA */
+.btn-brass-hero {
+  width: 100%;
+  border: 1.5px solid #FFF2C2;
+  border-radius: 20px;
+  padding: 16px 22px;
+  background: linear-gradient(180deg, #F8E5A6 0%, #E3BA59 52%, #B98626 100%);
+  box-shadow:
+    0 5px 0 #6B480C,
+    0 12px 28px rgba(0, 0, 0, 0.48),
+    inset 0 2px 0 rgba(255, 252, 238, 0.75);
+  color: #1B1203;
+  font-family: var(--font-ui);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn-brass-hero:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #6B480C, 0 6px 14px rgba(0, 0, 0, 0.42);
+}
+
+.btn-brass-hero .btn-ico {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+}
+
+.btn-brass-hero .btn-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.btn-full { width: 100%; }
+
+/* Segmented Velvet & Brass Craft Bar on Home */
+.craft-segment-bar {
+  display: flex;
+  align-items: stretch;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(18, 60, 47, 0.94), rgba(7, 27, 21, 0.97));
+  border: 1.5px solid rgba(232, 196, 106, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(247, 226, 160, 0.22);
+  padding: 5px;
+  gap: 2px;
+}
+
+.craft-seg-btn {
+  flex: 1;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ivory);
+  padding: 10px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.craft-seg-btn:active {
+  background: rgba(232, 196, 106, 0.14);
+  transform: scale(0.96);
+}
+
+.craft-seg-divider {
+  width: 1px;
+  margin: 8px 0;
+  background: linear-gradient(180deg, transparent, rgba(232, 196, 106, 0.35), transparent);
+}
+
+.seg-ico {
+  width: 21px;
+  height: 21px;
+  color: var(--jade-glow);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.seg-ico.seg-gold {
+  color: var(--brass-light);
+}
+
+.seg-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.seg-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.seg-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ivory);
+}
+
+.seg-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ivory-muted);
+}
+
+/* ==================== GAMEPLAY HUD ==================== */
+#game-hud {
+  padding: calc(var(--safe-top) + 10px) 14px calc(var(--safe-bottom) + 14px);
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hud-top {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-left-group,
+.hud-right-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hud-plaque {
+  flex: 1;
+  min-width: 0;
+  max-width: 300px;
+  padding: 7px 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(18, 60, 47, 0.92), rgba(7, 27, 21, 0.96));
+  border: 1.5px solid rgba(232, 196, 106, 0.44);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(247, 226, 160, 0.24);
+  text-align: center;
+}
+
+.hud-level-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.mode-chip {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--brass-light), var(--brass-deep));
+  color: #1F1403;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.hud-level-txt {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--brass-light);
+  white-space: nowrap;
+}
+
+.hud-meta-row {
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ivory-muted);
+  white-space: nowrap;
+}
+
+.meta-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(232, 196, 106, 0.55);
+  flex-shrink: 0;
+}
+
+/* §9 Once-Ever Floating Move-1 Overlay Pill (NEVER in flex flow; ZERO board shift) */
+.hud-tip-bar {
+  position: absolute;
+  top: calc(var(--safe-top) + 84px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(7, 29, 22, 0.88);
+  border: 1.5px solid rgba(232, 196, 106, 0.62);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ivory);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.hud-tip-bar.coach-pulse {
+  animation: tipGlow 1.8s ease-in-out infinite;
+}
+
+@keyframes tipGlow {
+  0%, 100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), 0 0 0 0 rgba(232, 196, 106, 0.25); }
+  50% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px 2px rgba(232, 196, 106, 0.35); }
+}
+
+.tip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brass-light);
+  box-shadow: 0 0 10px var(--brass-light);
+}
+
+.combo-toast {
+  position: fixed;
+  top: calc(var(--safe-top) + 114px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFF0B3, #E2A93B);
+  color: #211402;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  box-shadow: 0 6px 22px rgba(232, 196, 106, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+  animation: popIn 0.28s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+@keyframes popIn {
+  from { transform: translateX(-50%) scale(0.5); opacity: 0; }
+  to   { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+/* ==================== BOTTOM BRASS-BEVELED TRAY ==================== */
+.hud-dock {
+  width: 100%;
+  max-width: 520px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 9px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(16, 56, 44, 0.94), rgba(6, 25, 19, 0.97));
+  border: 1.5px solid rgba(232, 196, 106, 0.46);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(247, 226, 160, 0.24);
+  pointer-events: auto;
+}
+
+.dock-btn {
+  position: relative;
+  border: 1.5px solid rgba(232, 196, 106, 0.30);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #164939 0%, #0A2920 100%);
+  box-shadow: 0 3px 0 #04140F, inset 0 1px 0 rgba(247, 226, 160, 0.20);
+  color: var(--ivory);
+  padding: 9px 4px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.dock-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.dock-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.dock-accent-jade {
+  border-color: rgba(92, 242, 184, 0.48);
+  color: #D6FFF0;
+}
+
+.dock-accent-gold {
+  border-color: rgba(247, 226, 160, 0.55);
+  color: var(--brass-light);
+}
+
+.dock-ico {
+  width: 21px;
+  height: 21px;
+  display: inline-flex;
+}
+
+.dock-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.dock-lbl {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.dock-badge {
+  position: absolute;
+  top: -7px;
+  right: -4px;
+  min-width: 22px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--brass-light), var(--brass-deep));
+  border: 1.5px solid #061A15;
+  color: #1F1403;
+  font-size: 10.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.dock-badge.badge-ad {
+  background: linear-gradient(180deg, #98FFD8, #24C788);
+  color: #042419;
+}
+
+/* ==================== MODALS (VELVET & BRASS) ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(3, 14, 11, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--safe-top) + 14px) 16px calc(var(--safe-bottom) + 14px);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #134234 0%, #0A271F 55%, #061A15 100%);
+  border: 1.5px solid rgba(232, 196, 106, 0.56);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(247, 226, 160, 0.34);
+  padding: 22px 20px;
+  color: var(--ivory);
+}
+
+.modal-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--brass-mid);
+  text-transform: uppercase;
+}
+
+.modal-title {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--ivory);
+  line-height: 1.05;
+}
+
+/* Win Modal */
+.win-card {
+  text-align: center;
+}
+
+.win-crown {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 10px;
+}
+
+.win-crown svg {
+  width: 100%;
+  height: 100%;
+}
+
+.win-stats-grid {
+  margin: 18px 0 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.stat-tile {
+  padding: 12px 8px;
+  border-radius: 16px;
+  background: rgba(6, 26, 21, 0.72);
+  border: 1px solid rgba(232, 196, 106, 0.30);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-tile.stat-gold {
+  background: linear-gradient(180deg, rgba(232, 196, 106, 0.18), rgba(122, 84, 19, 0.18));
+  border-color: rgba(247, 226, 160, 0.56);
+}
+
+.stat-lbl {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--ivory-muted);
+}
+
+.stat-val {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ivory);
+}
+
+.stat-gold .stat-val {
+  color: var(--brass-light);
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-emerald-outline {
+  width: 100%;
+  border: 1.5px solid rgba(92, 242, 184, 0.56);
+  border-radius: 18px;
+  padding: 13px 16px;
+  background: linear-gradient(180deg, rgba(24, 81, 64, 0.88), rgba(9, 36, 28, 0.94));
+  color: #D8FFF0;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.btn-emerald-outline:active {
+  transform: scale(0.97);
+}
+
+.btn-inline-ico {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.btn-inline-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ==================== VELVET & BRASS BOUTIQUE SHOP ==================== */
+.shop-card {
+  max-width: 480px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 16px;
+}
+
+.shop-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.shop-title {
+  font-size: 25px;
+}
+
+.shop-balance-strip {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(5, 22, 17, 0.78);
+  border: 1px solid rgba(232, 196, 106, 0.34);
+}
+
+.bal-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ivory);
+}
+
+.bal-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.bal-tag.jade {
+  background: rgba(92, 242, 184, 0.18);
+  color: var(--jade-glow);
+  border: 1px solid rgba(92, 242, 184, 0.42);
+}
+
+.bal-tag.gold {
+  background: rgba(232, 196, 106, 0.18);
+  color: var(--brass-light);
+  border: 1px solid rgba(232, 196, 106, 0.44);
+}
+
+/* 2-Tab Boutique Switcher */
+.shop-tabs {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(5, 22, 17, 0.85);
+  border: 1px solid rgba(232, 196, 106, 0.34);
+}
+
+.shop-tab {
+  border: none;
+  border-radius: 10px;
+  padding: 9px 10px;
+  background: transparent;
+  color: var(--ivory-muted);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.shop-tab.active {
+  background: linear-gradient(180deg, #F5DFA0 0%, #D4A441 100%);
+  color: #1B1203;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.shop-status {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(92, 242, 184, 0.14);
+  border: 1px solid rgba(92, 242, 184, 0.45);
+  color: #D8FFF0;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.shop-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 2px 6px;
+}
+
+/* Starter Vault Hero Banner */
+.vault-hero-card {
+  position: relative;
+  border-radius: 20px;
+  padding: 16px 15px 14px;
+  background: linear-gradient(135deg, rgba(35, 102, 80, 0.96) 0%, rgba(15, 48, 38, 0.98) 58%, rgba(44, 34, 14, 0.95) 100%);
+  border: 1.8px solid var(--brass-mid);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 245, 204, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vault-crest-tag {
+  position: absolute;
+  top: -9px;
+  left: 14px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFF0B3, #C99A3B);
+  color: #1F1403;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.vault-hero-name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--brass-light);
+}
+
+.vault-hero-sub {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ivory);
+  font-weight: 500;
+}
+
+/* Free Rewarded Ad Brass Strip */
+.reward-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(16, 62, 48, 0.92), rgba(8, 33, 26, 0.96));
+  border: 1.5px solid rgba(92, 242, 184, 0.44);
+}
+
+.reward-strip-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #D8FFF0;
+}
+
+.reward-strip-sub {
+  font-size: 11.5px;
+  color: var(--ivory-muted);
+}
+
+/* 2-Column Brass-Framed Coin & Pack Grid */
+.vault-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.vault-tile {
+  position: relative;
+  border-radius: 18px;
+  padding: 14px 12px 12px;
+  background: linear-gradient(180deg, rgba(20, 68, 53, 0.92), rgba(8, 30, 23, 0.96));
+  border: 1.5px solid rgba(232, 196, 106, 0.40);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(247, 226, 160, 0.22);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vault-tile-badge {
+  position: absolute;
+  top: -8px;
+  right: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--brass-light), var(--brass-deep));
+  color: #1F1403;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.vault-tile-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ivory);
+}
+
+.vault-tile-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--brass-light);
+}
+
+.shop-buy-btn {
+  border: 1px solid #FFF2C2;
+  border-radius: 12px;
+  padding: 9px 14px;
+  background: linear-gradient(180deg, #F8E5A6 0%, #D9A944 100%);
+  color: #1B1203;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.12s ease;
+}
+
+.shop-buy-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.shop-buy-btn.full {
+  width: 100%;
+  text-align: center;
+}
+
+.shop-buy-btn.free-btn {
+  border-color: #C7FFE8;
+  background: linear-gradient(180deg, #98FFD8 0%, #24C788 100%);
+  color: #042419;
+}
+
+.shop-buy-btn.owned,
+.shop-buy-btn.equipped {
+  border-color: rgba(92, 242, 184, 0.45);
+  background: rgba(92, 242, 184, 0.14);
+  color: var(--jade-glow);
+  cursor: default;
+}
+
+.shop-buy-btn.equip-btn {
+  border-color: rgba(232, 196, 106, 0.65);
+  background: rgba(232, 196, 106, 0.18);
+  color: var(--brass-light);
+}
+
+.shop-buy-btn.locked-btn {
+  border-color: rgba(232, 196, 106, 0.35);
+  background: rgba(8, 28, 22, 0.8);
+  color: var(--ivory-muted);
+}
+
+/* 2-Column Hoop Atelier Swatch Showcase */
+.atelier-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.atelier-card {
+  position: relative;
+  border-radius: 18px;
+  padding: 12px;
+  background: linear-gradient(180deg, rgba(19, 63, 49, 0.94), rgba(7, 27, 21, 0.97));
+  border: 1.5px solid rgba(232, 196, 106, 0.36);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.atelier-card.active-skin {
+  border-color: var(--jade-glow);
+  box-shadow: 0 0 0 1px rgba(92, 242, 184, 0.35), 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.atelier-swatch-box {
+  height: 54px;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 196, 106, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.atelier-swatch-box svg {
+  width: 96px;
+  height: 46px;
+}
+
+.atelier-name {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ivory);
+  line-height: 1.15;
+}
+
+.atelier-sub {
+  font-size: 11px;
+  color: var(--ivory-muted);
+  font-weight: 500;
+}
+
+.shop-footer {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(232, 196, 106, 0.22);
+  text-align: center;
+}
+
+.btn-restore {
+  background: none;
+  border: none;
+  color: var(--brass-light);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px 10px;
+}
+
+.shop-legal {
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--ivory-muted);
+  opacity: 0.8;
+}
+
+/* ==================== HOW TO PLAY MODAL ==================== */
+.help-card {
+  max-width: 440px;
+}
+
+.help-rules {
+  margin: 16px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.help-rule-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: rgba(6, 26, 21, 0.72);
+  border: 1px solid rgba(232, 196, 106, 0.28);
+}
+
+.help-rule-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(16, 56, 44, 0.9);
+  border: 1px solid rgba(232, 196, 106, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.help-rule-ico svg {
+  width: 36px;
+  height: 36px;
+}
+
+.help-rule-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--brass-light);
+}
+
+.help-rule-desc {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.38;
+  color: var(--ivory-muted);
+}
+
+/* ==================== TOAST & DEV AD PREVIEW ==================== */
+.app-toast {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 96px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(6, 26, 21, 0.94);
+  border: 1.5px solid rgba(232, 196, 106, 0.62);
+  color: var(--ivory);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* ==================== §15 HINT SHORTFALL SHEET (Emerald & Brushed Gold) ==================== */
+.shortfall-card {
+  max-width: 380px;
+  text-align: center;
+  padding: 24px 22px 20px;
+}
+
+.shortfall-ico {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #1E6B54, #08231B 75%);
+  border: 1.5px solid rgba(232, 196, 106, 0.7);
+  box-shadow: 0 0 18px rgba(232, 196, 106, 0.28), inset 0 1px 0 rgba(247, 226, 160, 0.35);
+}
+
+.shortfall-ico svg { width: 32px; height: 32px; }
+
+.shortfall-title { margin-bottom: 10px; }
+
+.shortfall-balance {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #F7E2A0;
+  background: rgba(4, 20, 15, 0.7);
+  border: 1px solid rgba(232, 196, 106, 0.45);
+}
+
+.btn-emerald-outline:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-shortfall-close {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: rgba(247, 240, 220, 0.78);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.shortfall-msg {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #FFD9A8;
+  background: rgba(120, 60, 10, 0.28);
+  border: 1px solid rgba(232, 160, 90, 0.45);
+}
+
+@keyframes badge-wiggle {
+  0%, 100% { transform: rotate(0deg) translateX(0); }
+  20% { transform: rotate(-4deg) translateX(-2px); }
+  45% { transform: rotate(4deg) translateX(2px); }
+  70% { transform: rotate(-2deg) translateX(-1px); }
+}
+
+.dock-btn.badge-wiggle .dock-badge {
+  animation: badge-wiggle 0.48s ease;
+}
+
+#btn-hint-watch-ad {
+  font-size: 15px;
+  padding: 15px 12px;
+  white-space: nowrap;
+}
+
+#btn-hint-watch-ad span:last-child { white-space: nowrap; }

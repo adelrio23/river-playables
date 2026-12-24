@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>River Playables — 8 Original HTML5 Games</title>
+<meta name="description" content="Showcase of 8 original HTML5/Canvas + Web Audio arcade and puzzle games by Alex Del Rio, prepared for YouTube Playables.">
+<style>
+  :root{--bg:#070914;--card:#11162a;--line:#232b4a;--txt:#eef1ff;--mut:#9aa3c7;--acc:#7c5cff;--acc2:#22d3ee}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif}
+  body{min-height:100vh;background:
+    radial-gradient(900px 500px at 15% -10%,rgba(124,92,255,.28),transparent 60%),
+    radial-gradient(800px 500px at 90% 0%,rgba(34,211,238,.18),transparent 60%),
+    var(--bg)}
+  .wrap{max-width:1120px;margin:0 auto;padding:48px 20px 64px}
+  header{text-align:center;margin-bottom:36px}
+  .badge{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  h1{font-size:clamp(34px,6vw,56px);margin:16px 0 10px;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#b9a8ff 55%,#7ee8fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{color:var(--mut);max-width:640px;margin:0 auto;font-size:17px;line-height:1.55}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+  a.card{position:relative;display:block;text-decoration:none;color:inherit;border-radius:20px;padding:22px 20px 20px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);transition:transform .18s ease,box-shadow .18s ease,border-color .18s}
+  a.card:hover,a.card:focus-visible{transform:translateY(-4px);border-color:rgba(124,92,255,.7);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(124,92,255,.35),0 0 36px rgba(124,92,255,.25);outline:none}
+  .art{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;margin-bottom:16px;box-shadow:inset 0 -6px 12px rgba(0,0,0,.3),inset 0 2px 3px rgba(255,255,255,.35),0 8px 20px rgba(0,0,0,.35)}
+  .art svg{width:38px;height:38px}
+  h2{font-size:20px;margin:0 0 6px}
+  .genre{font-size:12px;color:var(--acc2);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+  .card p{color:var(--mut);font-size:14.5px;line-height:1.5;margin:8px 0 16px;min-height:66px}
+  .play{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:12px;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(180deg,#8b6dff,#5b3df0);box-shadow:0 4px 0 #3b25b0,0 8px 18px rgba(91,61,240,.35)}
+  footer{margin-top:44px;text-align:center;color:var(--mut);font-size:13.5px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">YouTube Playables Showcase</span>
+    <h1>River Playables</h1>
+    <p>Eight original HTML5 / Canvas + Web Audio arcade &amp; puzzle games. Instant load, mobile portrait and desktop responsive. Tap any game to play.</p>
+  </header>
+  <main class="grid">
+    <a class="card" href="spark-pop/"><div class="art" style="background:linear-gradient(160deg,#ffd166,#ff5e7e)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.6 6.2L21 9.3l-4.8 4.3L17.6 20 12 16.6 6.4 20l1.4-6.4L3 9.3l6.4-1.1z"/></svg></div><div class="genre">Block Puzzle</div><h2>Spark Pop</h2><p>Drag jewel pieces onto the board, clear rows and columns, and trigger same-color Spark Chain blasts and Fever mode.</p><span class="play">▶ Play</span></a>
+    <a class="card" href="wing-pop/"><div class="art" style="background:linear-gradient(160deg,#7ee8fa,#4f7cff)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 13c5-1 8-4 9-9 1 4 4 6 9 6-4 2-6 5-6 9-2-3-6-5-12-6z"/></svg></div><div class="genre">Sky Glider</div><h2>Wing Pop</h2><p>Tap to flap, hold to glide through sky-island gaps, ride golden thermals, and pop bubbles for combo multipliers.</p><span class="play">▶ Play</span></a>
+    <a class="card" href="pulse-tower/"><div class="art" style="background:linear-gradient(160deg,#c084fc,#6d28d9)"><svg viewBox="0 0 24 24" fill="#fff"><rect x="7" y="3" width="10" height="4" rx="1"/><rect x="5" y="9" width="14" height="4" rx="1"/><rect x="3" y="15" width="18" height="5" rx="1"/></svg></div><div class="genre">Stacking Arcade</div><h2>Pulse Tower</h2><p>Tap to drop gliding slabs onto a growing tower. Chain perfect drops to pulse-expand the slab and ignite overdrive.</p><span class="play">▶ Play</span></a>
+    <a class="card" href="brick-brash/"><div class="art" style="background:linear-gradient(160deg,#fb923c,#dc2626)"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="5"/><circle cx="5" cy="5" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="18" r="2.2"/></svg></div><div class="genre">Cannon Smash</div><h2>Brick Brash</h2><p>Drag to aim, release to fire, and smash crystal crates, glass jars and TNT cores with split orbs and chain lightning.</p><span class="play">▶ Play</span></a>
+    <a class="card" href="space-runner/"><div class="art" style="background:linear-gradient(160deg,#34d399,#0ea5e9)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2c3 3 4 7 4 11l3 3v2l-5-2h-4l-5 2v-2l3-3c0-4 1-8 4-11z"/><circle cx="12" cy="9" r="1.6" fill="#0b1220"/></svg></div><div class="genre">3-Lane Runner</div><h2>Space Runner</h2><p>Swipe to weave across neon-glass lanes, vault laser barriers, slide under gates, and slingshot through orbital rings.</p><span class="play">▶ Play</span></a>
+    <a class="card" href="comet-plop/"><div class="art" style="background:linear-gradient(160deg,#f472b6,#7c3aed)"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="10" cy="14" r="6"/><ellipse cx="10" cy="14" rx="9" ry="2.4" fill="none" stroke="#fff" stroke-width="1.4" transform="rotate(-20 10 14)"/><circle cx="19" cy="5" r="2"/></svg></div><div class="genre">Physics Merge</div><h2>Comet Plop</h2><p>Aim and drop planets into a gravity well. Matching worlds merge into bigger ones and charge a Gravity Pulse for chain supernovas.</p><span class="play">▶ Play</span></a>
+    <a class="card" href="hoop-twist/"><div class="art" style="background:linear-gradient(160deg,#fde047,#f97316)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 4v3M20 12h-3" stroke-linecap="round"/></svg></div><div class="genre">Rotation Puzzle</div><h2>Hoop Twist</h2><p>Tap or drag to twist hoops and line up their open gaps with the glowing crossing sparks to solve each puzzle.</p><span class="play">▶ Play</span></a>
+    <a class="card" href="word-bloom/"><div class="art" style="background:linear-gradient(160deg,#a3e635,#16a34a)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21c0-5 2-8 6-9-1 5-3 8-6 9zM12 21c0-5-2-8-6-9 1 5 3 8 6 9z"/><circle cx="12" cy="7" r="3.2"/><circle cx="8" cy="9.5" r="2.6"/><circle cx="16" cy="9.5" r="2.6"/></svg></div><div class="genre">Word Puzzle</div><h2>Word Bloom</h2><p>Swipe letters on a wooden wheel to spell hidden crossword words and grow your Bloom multiplier in a cozy garden.</p><span class="play">▶ Play</span></a>
+  </main>
+  <footer>Built by Alex Del Rio · HTML5 Canvas + Web Audio · Integrated with the YouTube Playables SDK</footer>
+</div>
+</body>
+</html>

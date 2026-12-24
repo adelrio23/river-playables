@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="https://www.youtube.com/game_api/v1"></script>
+  <script src="./yt-playable-bridge.js"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Brick Brash — Cannon Smash</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Shared SVG gradients so all custom vector icons render identically across every screen/modal -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <linearGradient id="bn-gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFF2A6" />
+        <stop offset="55%" stop-color="#FFB82E" />
+        <stop offset="100%" stop-color="#D97706" />
+      </linearGradient>
+      <linearGradient id="bn-cyan" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#B9FCFF" />
+        <stop offset="50%" stop-color="#38BDF8" />
+        <stop offset="100%" stop-color="#1D4ED8" />
+      </linearGradient>
+      <linearGradient id="bn-prism" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FBCFE8" />
+        <stop offset="50%" stop-color="#E879F9" />
+        <stop offset="100%" stop-color="#7E22CE" />
+      </linearGradient>
+      <linearGradient id="bn-fire" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FDE047" />
+        <stop offset="50%" stop-color="#FB923C" />
+        <stop offset="100%" stop-color="#DC2626" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <canvas id="gameCanvas" aria-label="Brick Brash Cannon Smash Arena"></canvas>
+
+    <!-- TOP HUD (Active Gameplay) -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-row">
+        <div class="hud-left">
+          <button id="menuBtn" class="icon-btn" aria-label="Menu">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          </button>
+          <div class="stage-pill">
+            <span id="stageLabel" class="stage-title">STAGE 1</span>
+            <span id="stageSub" class="stage-sub">Crystal Gate</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="meter-wrap">
+            <div class="meter-top">
+              <span class="meter-label">SMASH</span>
+              <span id="demoPct" class="meter-val">0%</span>
+            </div>
+            <div class="meter-bar"><div id="demoFill" class="meter-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="coin-pill" id="hudCoinsBtn" role="button" tabindex="0" aria-label="Open Shop">
+            <svg viewBox="0 0 24 24" class="coin-ico"><circle cx="12" cy="12" r="9.5" fill="url(#bn-gold)" stroke="#FFF7CC" stroke-width="1.6"/><polygon points="12,6.5 14.2,10.2 18,12 14.2,13.8 12,17.5 9.8,13.8 6,12 9.8,10.2" fill="#FFFBEB"/></svg>
+            <span id="hudCoins">15</span>
+          </div>
+          <button id="helpBtn" class="icon-btn" aria-label="How to Play">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.6 9.3a2.6 2.6 0 0 1 4.9 1.1c0 1.8-2.5 2.1-2.5 3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.2" fill="currentColor"/></svg>
+          </button>
+          <button id="muteBtn" class="icon-btn" aria-label="Toggle Sound">
+            <svg id="muteIcon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-subrow">
+        <div class="shots-pill">
+          <span class="shots-lbl">SHOTS</span>
+          <div id="shotsDots" class="shots-dots"></div>
+        </div>
+        <div id="splitHintPill" class="split-hint-pill hidden">TAP SCREEN TO SPLIT x3</div>
+        <div class="hud-sub-right">
+          <button id="fastForwardBtn" class="ff-mini-btn" aria-label="Toggle 2x Speed">2x</button>
+          <div class="score-pill">
+            <span class="score-lbl">SCORE</span>
+            <span id="hudScore" class="score-val">0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ONCE-EVER FLOATING FIRST-LAUNCH TIP (pointer-events: none; dismissed on first touch) -->
+    <div id="coachBanner" class="coach-banner hidden" role="status">
+      <svg viewBox="0 0 24 24" class="coach-ico"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9" fill="url(#bn-cyan)"/></svg>
+      <span id="coachText">Drag anywhere to aim &amp; fire!</span>
+    </div>
+
+    <!-- BOTTOM POWER-UP TRAY -->
+    <footer id="powerTray" class="power-tray hidden">
+      <button id="pwSplitter" class="pw-btn" data-pw="splitter">
+        <div class="pw-ico">
+          <svg viewBox="0 0 32 32"><polygon points="16,3 28,25 4,25" fill="url(#bn-prism)" stroke="#FFF0FF" stroke-width="2"/><circle cx="16" cy="18" r="3.5" fill="#FFFFFF"/></svg>
+        </div>
+        <span class="pw-name">Prism 3x</span>
+        <span id="pwSplitterCount" class="pw-badge">1</span>
+      </button>
+
+      <button id="pwMega" class="pw-btn" data-pw="mega">
+        <div class="pw-ico">
+          <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="url(#bn-fire)" stroke="#FFFBEB" stroke-width="2"/><circle cx="13" cy="13" r="3.5" fill="#FFFFFF" opacity="0.85"/></svg>
+        </div>
+        <span class="pw-name">Mega-Nova</span>
+        <span id="pwMegaCount" class="pw-badge">90c</span>
+      </button>
+
+      <button id="pwQuake" class="pw-btn" data-pw="quake">
+        <div class="pw-ico">
+          <svg viewBox="0 0 32 32"><path d="M3 18h6l3-8 4 14 4-10 3 4h6" fill="none" stroke="url(#bn-gold)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="pw-name">Quake</span>
+        <span id="pwQuakeCount" class="pw-badge">100c</span>
+      </button>
+
+      <button id="restartQuickBtn" class="pw-btn pw-reset" aria-label="Restart Stage">
+        <div class="pw-ico">
+          <svg viewBox="0 0 32 32"><path d="M23 11a8 8 0 1 0 1.8 7.5" fill="none" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round"/><polygon points="24,5 25,13 17,11" fill="#E2E8F0"/></svg>
+        </div>
+        <span class="pw-name">Retry</span>
+      </button>
+    </footer>
+
+    <!-- TITLE OVERLAY -->
+    <section id="titleScreen" class="overlay title-overlay">
+      <div class="title-top-bar">
+        <div class="coin-pill" id="titleCoinsBtn" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" class="coin-ico"><circle cx="12" cy="12" r="9.5" fill="url(#bn-gold)" stroke="#FFF7CC" stroke-width="1.6"/><polygon points="12,6.5 14.2,10.2 18,12 14.2,13.8 12,17.5 9.8,13.8 6,12 9.8,10.2" fill="#FFFBEB"/></svg>
+          <span id="titleCoins">15</span>
+        </div>
+        <div class="title-top-actions">
+          <button id="titleHelpBtn" class="icon-btn" aria-label="How to Play">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.6 9.3a2.6 2.6 0 0 1 4.9 1.1c0 1.8-2.5 2.1-2.5 3.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.2" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="title-hero">
+        <div class="title-badge">PHYSICS CANNON ARCADE</div>
+        <h1 class="game-logo">BRICK BRASH</h1>
+        <div class="game-sublogo">CANNON SMASH</div>
+        <p class="title-tagline">Aim, fire &amp; shatter crystal towers with Prism Splits, Volt Crates &amp; TNT Cores.</p>
+
+        <div class="mode-toggle" role="tablist">
+          <button id="modeCampaignBtn" class="mode-btn active" role="tab" aria-selected="true">Campaign (18)</button>
+          <button id="modeEndlessBtn" class="mode-btn" role="tab" aria-selected="false">Endless Mode</button>
+        </div>
+
+        <div class="title-stats">
+          <div class="stat-chip">
+            <span class="stat-lbl">BEST STAGE</span>
+            <span id="statBestStage" class="stat-val">1 / 18</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-lbl">TOTAL STARS</span>
+            <span id="statStars" class="stat-val">0</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-lbl">ENDLESS BEST</span>
+            <span id="statEndless" class="stat-val">0</span>
+          </div>
+        </div>
+
+        <button id="playBtn" class="cta-primary">PLAY STAGE 1</button>
+
+        <div class="title-secondary-row">
+          <button id="armoryBtn" class="cta-secondary">
+            <svg viewBox="0 0 24 24" class="btn-ico"><path d="M4 15l10-6 4 3-10 6z" fill="url(#bn-cyan)"/><circle cx="7" cy="17" r="3" fill="url(#bn-gold)"/></svg>
+            Cannons
+          </button>
+          <button id="shopBtn" class="cta-secondary">
+            <svg viewBox="0 0 24 24" class="btn-ico"><rect x="4" y="8" width="16" height="12" rx="3" fill="url(#bn-gold)"/><path d="M8 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="#FFFBEB" stroke-width="2"/></svg>
+            Shop
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE / MENU MODAL -->
+    <section id="pauseModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>PAUSED</h2>
+          <button id="pauseCloseBtn" class="close-btn" aria-label="Resume">&times;</button>
+        </div>
+        <p id="pauseMeta" class="modal-sub">Stage 1 · Crystal Gate</p>
+        <div class="modal-stack">
+          <button id="resumeBtn" class="cta-primary">RESUME</button>
+          <button id="pauseRestartBtn" class="cta-secondary">Restart Stage</button>
+          <div class="modal-row-2">
+            <button id="pauseArmoryBtn" class="cta-secondary">Cannons</button>
+            <button id="pauseShopBtn" class="cta-secondary">Shop</button>
+          </div>
+          <button id="pauseTitleBtn" class="cta-ghost">Back to Title</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE CLEAR MODAL -->
+    <section id="clearModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card clear-card">
+        <div class="clear-badge">TOWER SMASHED!</div>
+        <h2 id="clearTitle">STAGE 1 CLEAR</h2>
+        <div id="clearStars" class="stars-row" aria-label="Star rating"></div>
+        <div class="clear-stats">
+          <div class="clear-stat"><span>SCORE</span><strong id="clearScore">0</strong></div>
+          <div class="clear-stat"><span>SHOTS LEFT</span><strong id="clearShots">0</strong></div>
+          <div class="clear-stat"><span>COINS</span><strong id="clearCoins" class="gold-txt">+9</strong></div>
+        </div>
+        <div class="modal-stack">
+          <button id="nextStageBtn" class="cta-primary">NEXT STAGE</button>
+          <button id="doubleCoinsBtn" class="cta-ad">WATCH AD FOR 2x COINS</button>
+          <div class="modal-row-2">
+            <button id="clearReplayBtn" class="cta-secondary">Replay</button>
+            <button id="clearMenuBtn" class="cta-ghost">Title</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEAR-MISS CONTINUE / GAME OVER MODAL -->
+    <section id="gameOverModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card go-card">
+        <div class="go-badge">OUT OF SHOTS</div>
+        <h2 id="goTitle">ALMOST THERE!</h2>
+        <p id="goSummary" class="modal-sub">82% Smashed · 1 Target Left</p>
+        <div class="modal-stack">
+          <button id="reviveAdBtn" class="cta-ad">+2 EXTRA SHOTS (FREE AD)</button>
+          <button id="reviveCoinsBtn" class="cta-secondary">+2 EXTRA SHOTS (130 COINS)</button>
+          <div class="modal-row-2">
+            <button id="goRetryBtn" class="cta-secondary">Retry</button>
+            <button id="goShopBtn" class="cta-secondary">Shop</button>
+          </div>
+          <button id="goMenuBtn" class="cta-ghost">Back to Title</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW TO PLAY (?) MODAL -->
+    <section id="helpModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>HOW TO PLAY</h2>
+          <button id="helpCloseBtn" class="close-btn" aria-label="Close">&times;</button>
+        </div>
+        <div class="help-rules">
+          <div class="help-item">
+            <div class="help-icon">
+              <svg viewBox="0 0 32 32"><path d="M5 24Q16 5 27 16" fill="none" stroke="url(#bn-cyan)" stroke-width="3" stroke-dasharray="4 3"/><circle cx="27" cy="16" r="3.5" fill="#57F2FF"/></svg>
+            </div>
+            <div>
+              <strong>1. Drag to Aim, Release to Fire</strong>
+              <p>Follow the glowing dotted arc to smash crystal crates, glass jars, and paint barrels.</p>
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-icon">
+              <svg viewBox="0 0 32 32"><polygon points="16,4 27,26 5,26" fill="url(#bn-prism)"/></svg>
+            </div>
+            <div>
+              <strong>2. Trigger Signature Twists</strong>
+              <p>Tap mid-air with <b>Prism 3x</b> to split into 3 orbs, hit <b>Volt Crates</b> for chain lightning, and detonate <b>TNT Cores</b>.</p>
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-icon">
+              <svg viewBox="0 0 32 32"><polygon points="16,3 20,12 29,13 22,19 24,28 16,23 8,28 10,19 3,13 12,12" fill="url(#bn-gold)"/></svg>
+            </div>
+            <div>
+              <strong>3. Save Shots for 3 Stars</strong>
+              <p>Clear 90%+ of target blocks with spare shots to earn 3 Stars and unlock new Cannons!</p>
+            </div>
+          </div>
+        </div>
+        <button id="helpGotItBtn" class="cta-primary">GOT IT!</button>
+      </div>
+    </section>
+
+    <!-- CANNON ARMORY MODAL -->
+    <section id="armoryModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-tall">
+        <div class="modal-head">
+          <h2>CANNON ARMORY</h2>
+          <button id="armoryCloseBtn" class="close-btn" aria-label="Close">&times;</button>
+        </div>
+        <div id="armoryList" class="card-list"></div>
+      </div>
+    </section>
+
+    <!-- FREE BOOSTER REWARDED AD MODAL (when short on coins) -->
+    <section id="boosterAdModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="boosterAdTitle">FREE BOOSTER</h2>
+          <button id="boosterAdCloseBtn" class="close-btn" aria-label="Close">&times;</button>
+        </div>
+        <p id="boosterAdDesc" class="modal-sub">Watch a short video for 1 free booster, or grab coins in the Shop!</p>
+        <div class="modal-stack">
+          <button id="boosterAdWatchBtn" class="cta-ad">WATCH AD FOR +1 FREE BOOSTER</button>
+          <button id="boosterAdShopBtn" class="cta-secondary">Open Brash Shop</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STOREKIT 2 SHOP MODAL -->
+    <section id="shopModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-tall">
+        <div class="modal-head">
+          <h2>BRASH SHOP</h2>
+          <button id="shopCloseBtn" class="close-btn" aria-label="Close">&times;</button>
+        </div>
+        <div id="shopToast" class="shop-toast hidden"></div>
+        <div id="shopList" class="card-list"></div>
+        <div class="shop-footer">
+          <button id="restoreBtn" class="cta-ghost">Restore Purchases</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="vendor/matter.min.js"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

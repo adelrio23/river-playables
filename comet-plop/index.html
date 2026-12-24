@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="https://www.youtube.com/game_api/v1"></script>
+  <script src="./yt-playable-bridge.js"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Comet Plop</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Shared SVG <defs> directly under <body> so icons render identically across every screen & modal -->
+  <svg id="svg-defs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-coin" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF5A8" />
+        <stop offset="45%" stop-color="#FFC93C" />
+        <stop offset="100%" stop-color="#E67E17" />
+      </linearGradient>
+      <linearGradient id="g-pulse" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#B8FFFF" />
+        <stop offset="50%" stop-color="#3FE4FF" />
+        <stop offset="100%" stop-color="#3D7BFF" />
+      </linearGradient>
+      <linearGradient id="g-swap" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#E8D6FF" />
+        <stop offset="50%" stop-color="#B47BFF" />
+        <stop offset="100%" stop-color="#6B3DFF" />
+      </linearGradient>
+      <linearGradient id="g-zap" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF7B2" />
+        <stop offset="50%" stop-color="#FF9F3F" />
+        <stop offset="100%" stop-color="#FF477E" />
+      </linearGradient>
+      <linearGradient id="g-crown" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFF4A3" />
+        <stop offset="100%" stop-color="#ff9a3c" />
+      </linearGradient>
+      <linearGradient id="g-shop" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#8BFFDE" />
+        <stop offset="100%" stop-color="#22B8CF" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Animated cosmic nebula background canvas (behind all screens) -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== HOME SCREEN ==================== -->
+  <section id="screen-home" class="screen active" aria-label="Home">
+    <div class="home-shell">
+      <div class="home-top-row">
+        <button class="pill-btn coin-pill" id="home-coin-pill" type="button" aria-label="Open Shop">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="url(#g-coin)" stroke="#FFF5C2" stroke-width="1.6"/><path d="M12 6.5l1.6 3.6 3.9.4-2.9 2.6.8 3.9-3.4-2-3.4 2 .8-3.9-2.9-2.6 3.9-.4z" fill="#7A3B00" opacity="0.55"/></svg>
+          <span id="home-coins">15</span>
+          <span class="plus-dot">+</span>
+        </button>
+        <div class="home-top-actions">
+          <button class="icon-btn" id="home-shop-btn" type="button" aria-label="Shop">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M4 9h16l-1.4 10.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 9z" fill="url(#g-shop)"/><path d="M8 9V6.8a4 4 0 0 1 8 0V9" fill="none" stroke="#fff4d6" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button class="icon-btn" id="home-settings-btn" type="button" aria-label="Settings">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.2 2.4l-1.6-.4a6.8 6.8 0 0 0-.8-1.9l.9-1.4a1 1 0 0 0-.1-1.3l-1.3-1.3a1 1 0 0 0-1.3-.1l-1.4.9a6.8 6.8 0 0 0-1.9-.8l-.4-1.6a1 1 0 0 0-1-.8h-1.8a1 1 0 0 0-1 .8l-.4 1.6a6.8 6.8 0 0 0-1.9.8l-1.4-.9a1 1 0 0 0-1.3.1L4.6 5.9a1 1 0 0 0-.1 1.3l.9 1.4a6.8 6.8 0 0 0-.8 1.9l-1.6.4a1 1 0 0 0-.8 1v1.8a1 1 0 0 0 .8 1l1.6.4c.2.7.5 1.3.8 1.9l-.9 1.4a1 1 0 0 0 .1 1.3l1.3 1.3a1 1 0 0 0 1.3.1l1.4-.9c.6.3 1.2.6 1.9.8l.4 1.6a1 1 0 0 0 1 .8h1.8a1 1 0 0 0 1-.8l.4-1.6c.7-.2 1.3-.5 1.9-.8l1.4.9a1 1 0 0 0 1.3-.1l1.3-1.3a1 1 0 0 0 .1-1.3l-.9-1.4c.3-.6.6-1.2.8-1.9l1.6-.4a1 1 0 0 0 .8-1v-1.8a1 1 0 0 0-.8-1z" fill="#e9dcbf"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-block">
+        <div class="hero-badge">CELESTIAL PHYSICS MERGE</div>
+        <h1 class="game-title">COMET PLOP</h1>
+        <p class="game-tagline">Gravity Pulse shockwaves &amp; Orbital Swirl merges.</p>
+        <div class="hero-orbit-stage">
+          <canvas id="hero-canvas" width="340" height="230" aria-label="Orbiting planets preview"></canvas>
+        </div>
+      </div>
+
+      <div class="home-stats-row">
+        <div class="stat-card">
+          <span class="stat-label">BEST SCORE</span>
+          <span class="stat-value" id="home-best-score">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">HIGHEST WORLD</span>
+          <span class="stat-value accent" id="home-best-tier">Stardust</span>
+        </div>
+      </div>
+
+      <div class="home-cta-stack">
+        <button class="btn-primary-3d" id="btn-play" type="button">
+          <svg class="ic-lg" viewBox="0 0 24 24"><path d="M7 5.2v13.6a1.2 1.2 0 0 0 1.8 1l11.2-6.8a1.2 1.2 0 0 0 0-2L8.8 4.2A1.2 1.2 0 0 0 7 5.2z" fill="#0B1030"/></svg>
+          <span>PLAY NOW</span>
+        </button>
+        <button class="btn-secondary-3d" id="btn-home-shop" type="button">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 9h16l-1.4 10.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 9z" fill="url(#g-shop)"/><path d="M8 9V6.8a4 4 0 0 1 8 0V9" fill="none" stroke="#fff4d6" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span>OBSERVATORY BOUTIQUE</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GAMEPLAY SCREEN ==================== -->
+  <section id="screen-game" class="screen" aria-label="Gameplay">
+    <div class="game-shell">
+      <!-- Top HUD -->
+      <header class="hud-top">
+        <button class="icon-btn sm" id="btn-back-home" type="button" aria-label="Home">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M4 11.2L12 4l8 7.2V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-8.8z" fill="#e6dcc4"/></svg>
+        </button>
+
+        <div class="score-cluster">
+          <div class="score-main">
+            <span class="score-kicker">SCORE</span>
+            <span class="score-num" id="hud-score">0</span>
+          </div>
+          <div class="score-best">
+            <svg class="ic-xs" viewBox="0 0 24 24"><path d="M4 18h16l-1.5-9-4 3.5L12 6l-2.5 6.5-4-3.5L4 18z" fill="url(#g-crown)"/></svg>
+            <span id="hud-best">0</span>
+          </div>
+        </div>
+
+        <button class="pill-btn coin-pill sm" id="hud-coin-pill" type="button" aria-label="Shop">
+          <svg class="ic-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="url(#g-coin)" stroke="#FFF5C2" stroke-width="1.5"/></svg>
+          <span id="hud-coins">15</span>
+          <span class="plus-dot">+</span>
+        </button>
+
+        <button class="icon-btn sm" id="hud-help-btn" type="button" aria-label="How to Play">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#f2c66d" stroke-width="2"/><path d="M9.6 9.3a2.6 2.6 0 1 1 3.8 2.3c-.9.5-1.4 1-1.4 2v.4" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="#f2c66d"/></svg>
+        </button>
+
+        <button class="icon-btn sm" id="hud-settings-btn" type="button" aria-label="Settings">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.2 2.4l-1.6-.4a6.8 6.8 0 0 0-.8-1.9l.9-1.4a1 1 0 0 0-.1-1.3l-1.3-1.3a1 1 0 0 0-1.3-.1l-1.4.9a6.8 6.8 0 0 0-1.9-.8l-.4-1.6a1 1 0 0 0-1-.8h-1.8a1 1 0 0 0-1 .8l-.4 1.6a6.8 6.8 0 0 0-1.9.8l-1.4-.9a1 1 0 0 0-1.3.1L4.6 5.9a1 1 0 0 0-.1 1.3l.9 1.4a6.8 6.8 0 0 0-.8 1.9l-1.6.4a1 1 0 0 0-.8 1v1.8a1 1 0 0 0 .8 1l1.6.4c.2.7.5 1.3.8 1.9l-.9 1.4a1 1 0 0 0 .1 1.3l1.3 1.3a1 1 0 0 0 1.3.1l1.4-.9c.6.3 1.2.6 1.9.8l.4 1.6a1 1 0 0 0 1 .8h1.8a1 1 0 0 0 1-.8l.4-1.6c.7-.2 1.3-.5 1.9-.8l1.4.9a1 1 0 0 0 1.3-.1l1.3-1.3a1 1 0 0 0 .1-1.3l-.9-1.4c.3-.6.6-1.2.8-1.9l1.6-.4a1 1 0 0 0 .8-1v-1.8a1 1 0 0 0-.8-1z" fill="#e9dcbf"/></svg>
+        </button>
+      </header>
+
+      <!-- Sub-HUD: Evolution Strip + Next Planet Preview -->
+      <div class="hud-sub">
+        <div class="evo-strip" id="evo-strip" aria-label="Planet evolution order">
+          <canvas id="evo-canvas" width="290" height="36"></canvas>
+        </div>
+        <div class="next-pod">
+          <span class="next-label">NEXT</span>
+          <canvas id="next-canvas" width="44" height="44"></canvas>
+        </div>
+      </div>
+
+      <!-- Main Orbital Gravity Well Stage -->
+      <div class="well-frame">
+        <canvas id="game-canvas" aria-label="Comet Plop Orbital Gravity Well"></canvas>
+        <div class="combo-banner" id="combo-banner" aria-live="polite"></div>
+        <div class="onboarding-guide" id="onboarding-guide" aria-live="polite">
+          <div class="onboard-pulse-ring"></div>
+          <div class="onboard-pointer">
+            <svg class="ic-lg" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5" fill="none" stroke="#f2c66d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="19.5" r="2.6" fill="#f2c66d"/></svg>
+          </div>
+          <div class="onboard-cue" id="onboard-cue">Drag to aim, release to drop</div>
+        </div>
+      </div>
+
+      <!-- Persistent Bottom 3-Power-Up Action Tray -->
+      <footer class="power-tray" aria-label="Power-ups">
+        <!-- 1. Signature Gravity Pulse -->
+        <button class="power-btn pulse-btn" id="btn-pulse" type="button">
+          <div class="pulse-fill" id="pulse-fill"></div>
+          <div class="power-inner">
+            <svg class="ic-pwr" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3.4" fill="#FFF7B2"/>
+              <circle cx="12" cy="12" r="6.8" fill="none" stroke="url(#g-pulse)" stroke-width="2.1" stroke-dasharray="6 3"/>
+              <circle cx="12" cy="12" r="10" fill="none" stroke="#f2c66d" stroke-width="1.5" opacity="0.7"/>
+            </svg>
+            <div class="power-meta">
+              <span class="power-name">GRAVITY PULSE</span>
+              <span class="power-cost" id="pulse-cost-label">35% CHARGE</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- 2. Comet Swap -->
+        <button class="power-btn swap-btn" id="btn-swap" type="button">
+          <div class="power-inner">
+            <svg class="ic-pwr" viewBox="0 0 24 24">
+              <path d="M17 4l3 3-3 3V8H8a4 4 0 0 0-3.8 2.8" fill="none" stroke="url(#g-swap)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M7 20l-3-3 3-3v2h9a4 4 0 0 0 3.8-2.8" fill="none" stroke="#E2D0FF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="power-meta">
+              <span class="power-name">SWAP</span>
+              <span class="power-cost" id="swap-cost-label">x1 FREE</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- 3. Star Zap -->
+        <button class="power-btn zap-btn" id="btn-zap" type="button">
+          <div class="power-inner">
+            <svg class="ic-pwr" viewBox="0 0 24 24">
+              <path d="M13.2 2.5L5.5 13h5.6l-1.3 8.5L18.5 11h-5.6l.3-8.5z" fill="url(#g-zap)" stroke="#FFF8D2" stroke-width="1.1" stroke-linejoin="round"/>
+            </svg>
+            <div class="power-meta">
+              <span class="power-name">STAR ZAP</span>
+              <span class="power-cost" id="zap-cost-label">100 COINS</span>
+            </div>
+          </div>
+        </button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ==================== SHOP MODAL ==================== -->
+  <div class="modal-backdrop" id="modal-shop" role="dialog" aria-modal="true" aria-label="Cosmic Shop">
+    <div class="modal-card shop-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">OBSERVATORY BOUTIQUE</h2>
+          <p class="modal-sub">Brass-rimmed Stardust &amp; Observatory jar skins</p>
+        </div>
+        <button class="icon-btn sm" id="close-shop" type="button" aria-label="Close Shop">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#f2e8d2" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="shop-balance-bar">
+        <span class="bal-item"><svg class="ic-xs" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="url(#g-coin)"/></svg> <strong id="shop-coins">15</strong> Coins</span>
+        <span class="bal-item">Pulses: <strong id="shop-pulses">0</strong></span>
+        <span class="bal-item">Swaps: <strong id="shop-swaps">1</strong></span>
+        <span class="bal-item">Zaps: <strong id="shop-zaps">0</strong></span>
+      </div>
+
+      <div class="shop-tabs" role="tablist" aria-label="Boutique sections">
+        <button class="shop-tab active" id="shop-tab-stardust" data-tab="stardust" role="tab" type="button">STARDUST</button>
+        <button class="shop-tab" id="shop-tab-skins" data-tab="skins" role="tab" type="button">JAR SKINS</button>
+      </div>
+
+      <div class="shop-list" id="shop-list">
+        <!-- Populated dynamically with Free Rewarded Coin Bonus + 5 StoreKit 2 IAP cards -->
+      </div>
+
+      <div class="shop-footer">
+        <button class="btn-ghost" id="btn-restore-purchases" type="button">Restore Purchases</button>
+        <span class="shop-note" id="shop-status"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div class="modal-backdrop" id="modal-settings" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">SETTINGS</h2>
+        <button class="icon-btn sm" id="close-settings" type="button" aria-label="Close Settings">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#f2e8d2" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-row">
+          <span>Cosmic Audio SFX</span>
+          <button class="toggle-btn on" id="toggle-sound" type="button">ON</button>
+        </div>
+        <div class="setting-row">
+          <span>Tactile Haptics</span>
+          <button class="toggle-btn on" id="toggle-haptics" type="button">ON</button>
+        </div>
+      </div>
+
+      <div class="howto-box">
+        <h3>HOW TO PLAY</h3>
+        <p>Drag to aim and release to drop planets into the Gravity Well. Identical planets fuse into larger celestial worlds. Merges charge your <strong>Gravity Pulse</strong> — tap it to draw matching neighbors together for chain supernovas!</p>
+      </div>
+
+      <div class="settings-actions">
+        <button class="btn-secondary-3d sm" id="btn-restart-run" type="button">Restart Current Run</button>
+        <button class="btn-ghost" id="btn-settings-restore" type="button">Restore Purchases</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HOW TO PLAY MODAL ==================== -->
+  <div class="modal-backdrop" id="modal-help" role="dialog" aria-modal="true" aria-label="How to Play">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">HOW TO PLAY</h2>
+        <button class="icon-btn sm" id="close-help" type="button" aria-label="Close How to Play">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#f2e8d2" stroke-width="2.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="help-steps">
+        <div class="help-step">
+          <div class="help-badge">1</div>
+          <div><strong>Aim &amp; Drop</strong><p>Slide anywhere inside the orbital well and release to plop your planet.</p></div>
+        </div>
+        <div class="help-step">
+          <div class="help-badge">2</div>
+          <div><strong>Merge Worlds</strong><p>Matching planets fuse into larger celestial tiers and award combo points.</p></div>
+        </div>
+        <div class="help-step">
+          <div class="help-badge">3</div>
+          <div><strong>Trigger Gravity Pulse</strong><p>Merges charge your Solar Pulse. Tap it to pull matching neighbors into chain supernovas!</p></div>
+        </div>
+        <div class="help-step">
+          <div class="help-badge">4</div>
+          <div><strong>Stay Below the Horizon</strong><p>Use Comet Swap or Star Zap to clear tight stacks before the Danger Line fills.</p></div>
+        </div>
+      </div>
+      <button class="btn-primary-3d" id="btn-help-gotit" type="button"><span>GOT IT</span></button>
+    </div>
+  </div>
+
+  <!-- ==================== OVERFLOW REVIVE MODAL ("Pay to Ride") ==================== -->
+  <div class="modal-backdrop" id="modal-revive" role="dialog" aria-modal="true" aria-label="Orbit Overflow">
+    <div class="modal-card center-card">
+      <div class="revive-orb">
+        <svg class="ic-xl" viewBox="0 0 36 36">
+          <circle cx="18" cy="18" r="15" fill="none" stroke="url(#g-pulse)" stroke-width="2.6" stroke-dasharray="6 4"/>
+          <path d="M19.5 6L9.5 19.5h7.2L15 30l11.5-13.5h-7.2L19.5 6z" fill="url(#g-zap)"/>
+        </svg>
+      </div>
+      <h2 class="modal-title">ORBIT OVERFLOW!</h2>
+      <p class="modal-sub">Vaporize the top 3 planets and keep your high-score run alive.</p>
+
+      <div class="revive-stats">
+        <div><span>SCORE</span><strong id="revive-score">0</strong></div>
+        <div><span>BEST</span><strong id="revive-best">0</strong></div>
+      </div>
+
+      <div class="revive-actions">
+        <button class="btn-primary-3d" id="btn-revive-ad" type="button">
+          <span>WATCH AD TO REVIVE (FREE!)</span>
+        </button>
+        <button class="btn-secondary-3d" id="btn-revive-coins" type="button">
+          <svg class="ic-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="url(#g-coin)"/></svg>
+          <span id="revive-coins-label">CONTINUE FOR 130 COINS</span>
+        </button>
+        <button class="btn-ghost" id="btn-revive-decline" type="button">No Thanks, End Run</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RUN SUMMARY / GAME OVER MODAL ==================== -->
+  <div class="modal-backdrop" id="modal-gameover" role="dialog" aria-modal="true" aria-label="Run Complete">
+    <div class="modal-card center-card">
+      <div class="hero-badge">ORBIT COMPLETE</div>
+      <h2 class="modal-title">COSMIC RUN</h2>
+      <div class="summary-grid">
+        <div class="sum-cell"><span>FINAL SCORE</span><strong id="over-score">0</strong></div>
+        <div class="sum-cell"><span>BEST SCORE</span><strong id="over-best">0</strong></div>
+        <div class="sum-cell"><span>HIGHEST WORLD</span><strong id="over-tier">Stardust</strong></div>
+        <div class="sum-cell"><span>COINS EARNED</span><strong id="over-coins">+20</strong></div>
+      </div>
+
+      <div class="revive-actions">
+        <button class="btn-reward-3d" id="btn-double-coins" type="button">
+          <svg class="ic-sm" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3.5" fill="none" stroke="#1F0D00" stroke-width="2.2"/><path d="M10 8.8l5.4 3.2L10 15.2z" fill="#1F0D00"/></svg>
+          <span id="double-coins-label">2X RUN COINS (WATCH AD)</span>
+        </button>
+        <button class="btn-primary-3d" id="btn-play-again" type="button">
+          <span>PLAY AGAIN</span>
+        </button>
+        <button class="btn-secondary-3d" id="btn-over-shop" type="button">
+          <span>OPEN OBSERVATORY BOUTIQUE</span>
+        </button>
+        <button class="btn-ghost" id="btn-over-home" type="button">Back to Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOOSTER REWARDED-AD FALLBACK ==================== -->
+  <div class="modal-backdrop" id="modal-booster" role="dialog" aria-modal="true" aria-label="Get a booster">
+    <div class="modal-card center-card booster-card">
+      <div class="revive-orb" id="booster-icon"></div>
+      <h2 class="modal-title" id="booster-title">COMET SWAP</h2>
+      <p class="modal-sub" id="booster-sub">You have 30 coins. Watch a short ad for 1 free use.</p>
+      <div class="revive-actions">
+        <button class="btn-reward-3d" id="btn-booster-ad" type="button">
+          <svg class="ic-sm" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3.5" fill="none" stroke="#1F0D00" stroke-width="2.2"/><path d="M10 8.8l5.4 3.2L10 15.2z" fill="#1F0D00"/></svg>
+          <span>WATCH AD FOR 1 FREE</span>
+        </button>
+        <button class="btn-secondary-3d" id="btn-booster-coins" type="button" hidden>
+          <svg class="ic-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="url(#g-coin)"/></svg>
+          <span id="booster-coins-label">USE 50 COINS</span>
+        </button>
+        <button class="btn-ghost" id="btn-booster-close" type="button">Not Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>

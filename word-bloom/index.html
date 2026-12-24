@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="https://www.youtube.com/game_api/v1"></script>
+  <script src="./yt-playable-bridge.js"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Word Bloom: Crossword Garden</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%233A8D34%27/%3E%3Ctext x=%2716%27 y=%2723%27 text-anchor=%27middle%27 font-size=%2720%27 font-weight=%27bold%27 fill=%27%23FFF8E4%27%3EW%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="garden-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== HOME / TITLE SCREEN ==================== -->
+  <section id="home-screen" class="screen active" aria-label="Word Bloom Title">
+    <div class="home-topbar">
+      <div class="pill-stat" id="home-streak-pill" title="Win Streak">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <defs><linearGradient id="gFlame" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE066"/><stop offset="100%" stop-color="#F06B2E"/></linearGradient></defs>
+          <path fill="url(#gFlame)" d="M12.5 2C12.5 2 18 6.5 18 12.2C18 16.5 15.2 20 11.8 20C8.3 20 6 17.2 6 13.7C6 11.2 7.5 8.8 9.2 7.4C9 9.2 9.8 10.4 10.9 10.4C10.4 7.7 11.3 4.3 12.5 2Z"/>
+        </svg>
+        <span id="home-streak-val">0</span>
+      </div>
+      <button class="pill-stat pill-btn" id="home-coins-btn" type="button" aria-label="Open Garden Shop">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <defs><linearGradient id="gDrop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF2A6"/><stop offset="55%" stop-color="#F5B82E"/><stop offset="100%" stop-color="#C97C10"/></linearGradient></defs>
+          <path fill="url(#gDrop)" stroke="#7A4705" stroke-width="1.4" d="M12 2.5C12 2.5 5.5 10.2 5.5 14.8C5.5 18.6 8.4 21.5 12 21.5C15.6 21.5 18.5 18.6 18.5 14.8C18.5 10.2 12 2.5 12 2.5Z"/>
+          <ellipse cx="9.6" cy="13.5" rx="1.5" ry="2.6" fill="rgba(255,255,255,0.55)" transform="rotate(-18 9.6 13.5)"/>
+        </svg>
+        <span id="home-coins-val">15</span>
+        <span class="pill-plus">+</span>
+      </button>
+    </div>
+
+    <div class="home-hero">
+      <div class="crest-emblem" aria-hidden="true">
+        <svg viewBox="0 0 120 120" class="crest-svg">
+          <defs>
+            <linearGradient id="crestWood" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFF7E4"/>
+              <stop offset="100%" stop-color="#E7CCA0"/>
+            </linearGradient>
+            <linearGradient id="crestPetal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FF9EB5"/>
+              <stop offset="100%" stop-color="#E05279"/>
+            </linearGradient>
+            <linearGradient id="crestGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFF3A8"/>
+              <stop offset="100%" stop-color="#E39B1D"/>
+            </linearGradient>
+          </defs>
+          <!-- Soft botanical leaves -->
+          <path d="M20 74 C6 58, 12 30, 42 36 C36 58, 30 68, 20 74 Z" fill="#4FA348"/>
+          <path d="M100 74 C114 58, 108 30, 78 36 C84 58, 90 68, 100 74 Z" fill="#3E8B3B"/>
+          <!-- Carved wooden letter tile -->
+          <rect x="26" y="26" width="68" height="68" rx="18" fill="#8C592B" transform="translate(0,5)"/>
+          <rect x="26" y="26" width="68" height="68" rx="18" fill="url(#crestWood)" stroke="#A66D36" stroke-width="3"/>
+          <text x="60" y="74" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="44" fill="#4B2B11">W</text>
+          <!-- Blooming blossom on corner -->
+          <g transform="translate(90,30)">
+            <circle cx="0" cy="-10" r="8" fill="url(#crestPetal)"/>
+            <circle cx="10" cy="-3" r="8" fill="url(#crestPetal)"/>
+            <circle cx="6" cy="9" r="8" fill="url(#crestPetal)"/>
+            <circle cx="-6" cy="9" r="8" fill="url(#crestPetal)"/>
+            <circle cx="-10" cy="-3" r="8" fill="url(#crestPetal)"/>
+            <circle cx="0" cy="0" r="6" fill="url(#crestGold)"/>
+          </g>
+        </svg>
+      </div>
+      <h1 class="brand-title">WORD BLOOM</h1>
+      <p class="brand-sub">CROSSWORD GARDEN</p>
+      <div class="chapter-badge" id="home-chapter-badge">Chapter 1 • Sunlit Meadow</div>
+    </div>
+
+    <div class="home-actions">
+      <button id="btn-play" class="btn-primary-3d" type="button">
+        <span id="btn-play-label">PLAY LEVEL 1</span>
+      </button>
+
+      <button id="btn-daily" class="btn-amber-3d" type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" fill="#FFF7C2"/>
+          <path stroke="#FFF7C2" stroke-width="2.2" stroke-linecap="round" d="M12 2.5V5M12 19V21.5M2.5 12H5M19 12H21.5M5.3 5.3L7.1 7.1M16.9 16.9L18.7 18.7M18.7 5.3L16.9 7.1M7.1 16.9L5.3 18.7"/>
+        </svg>
+        <span id="btn-daily-label">DAILY GARDEN</span>
+      </button>
+
+      <div class="home-secondary-row">
+        <button id="btn-home-themes" class="btn-wood-3d" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#58A846" d="M12 3C7 3 4 7.5 4 12C4 16.5 7.5 20 12 20C14 20 15.5 18.8 15.5 17.3C15.5 16.3 14.9 15.6 14.9 14.8C14.9 14 15.6 13.4 16.5 13.4H18C19.8 13.4 21 12 21 10.2C21 6.1 17 3 12 3Z"/>
+            <circle cx="8.5" cy="10" r="1.5" fill="#FFE07D"/>
+            <circle cx="12" cy="7.5" r="1.5" fill="#FF9EB5"/>
+            <circle cx="15.5" cy="9.5" r="1.5" fill="#A6F4DC"/>
+          </svg>
+          <span>Themes</span>
+        </button>
+
+        <button id="btn-home-shop" class="btn-wood-3d" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#D98A2B" d="M5 8H19L18 20H6L5 8Z"/>
+            <path fill="none" stroke="#6E3E0B" stroke-width="2" d="M8.5 8V6C8.5 4.2 10 3 12 3C14 3 15.5 4.2 15.5 6V8"/>
+          </svg>
+          <span>Shop</span>
+        </button>
+
+        <button id="btn-home-help" class="btn-wood-3d" type="button" aria-label="How to Play">
+          <span class="help-q">?</span>
+          <span>Guide</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GAMEPLAY SCREEN ==================== -->
+  <section id="game-screen" class="screen" aria-label="Word Bloom Gameplay">
+    <header class="game-hud">
+      <button id="btn-menu" class="hud-icon-btn" type="button" aria-label="Menu">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M4 11.2L12 4.5L20 11.2V19.5C20 20.1 19.6 20.5 19 20.5H14.5V14.8H9.5V20.5H5C4.4 20.5 4 20.1 4 19.5V11.2Z"/>
+        </svg>
+      </button>
+
+      <div class="hud-center-stack">
+        <div class="level-pill" id="hud-level-pill">
+          <span id="hud-level-text">Level 1</span>
+          <span class="dot-sep">•</span>
+          <span id="hud-chapter-text">Sunlit Meadow</span>
+        </div>
+        <div class="bloom-meter" id="bloom-meter" data-mult="1">
+          <svg class="ico-sm" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="7" r="4" fill="#FFB0C4"/>
+            <circle cx="17" cy="11" r="4" fill="#FFB0C4"/>
+            <circle cx="15" cy="16.5" r="4" fill="#FFB0C4"/>
+            <circle cx="9" cy="16.5" r="4" fill="#FFB0C4"/>
+            <circle cx="7" cy="11" r="4" fill="#FFB0C4"/>
+            <circle cx="12" cy="12" r="3.6" fill="#FFE066"/>
+          </svg>
+          <span id="bloom-label">BLOOM x1</span>
+          <div class="bloom-pips" id="bloom-pips">
+            <i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right-group">
+        <button id="hud-coins-btn" class="pill-stat pill-btn compact" type="button" aria-label="Dewdrops and Shop">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="url(#gDrop)" stroke="#7A4705" stroke-width="1.4" d="M12 2.5C12 2.5 5.5 10.2 5.5 14.8C5.5 18.6 8.4 21.5 12 21.5C15.6 21.5 18.5 18.6 18.5 14.8C18.5 10.2 12 2.5 12 2.5Z"/>
+          </svg>
+          <span id="hud-coins-val">15</span>
+        </button>
+        <button id="btn-help" class="hud-icon-btn" type="button" aria-label="How to Play">
+          <span class="help-q">?</span>
+        </button>
+      </div>
+    </header>
+
+
+    <!-- §9 once-ever floating first-swipe cue: absolute overlay, pointer-events none, never in flow -->
+    <div class="first-swipe-tip" id="first-swipe-tip" role="status" aria-live="polite" hidden>
+      <span id="first-swipe-text">Drag to spell BUD</span>
+    </div>
+
+    <!-- Floating reward / status pop (absolute overlay, never shifts the board or wheel) -->
+    <div class="float-pop" id="float-pop" aria-live="polite" hidden></div>
+
+    <!-- Tactile Crossword Garden Grid -->
+    <main class="board-stage">
+      <div class="crossword-frame" id="crossword-frame">
+        <div class="crossword-grid" id="crossword-grid"></div>
+      </div>
+    </main>
+
+    <!-- Live Word Preview & Tap-to-Spell Submit Row -->
+    <div class="preview-zone">
+      <div class="word-preview-pill" id="word-preview-pill">
+        <span id="word-preview-text"></span>
+      </div>
+      <div class="tap-actions" id="tap-actions" hidden>
+        <button id="btn-tap-clear" class="tap-mini-btn clear" type="button" aria-label="Clear letters">
+          <svg viewBox="0 0 24 24" class="ico-sm"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6L18 18M18 6L6 18"/></svg>
+        </button>
+        <button id="btn-tap-submit" class="tap-mini-btn submit" type="button" aria-label="Submit word">
+          <svg viewBox="0 0 24 24" class="ico-sm"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5L10 17.5L19 7.5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sunlit Letter Wheel -->
+    <div class="wheel-stage">
+      <div class="letter-wheel" id="letter-wheel" aria-label="Letter Wheel">
+        <svg class="wheel-svg" id="wheel-svg" viewBox="0 0 260 260" aria-hidden="true">
+          <polyline id="wheel-guide-line" class="wheel-guide-line" points="" />
+          <polyline id="wheel-trail-line" class="wheel-trail-line" points="" />
+          <circle id="wheel-guide-orb" class="wheel-guide-orb" cx="-40" cy="-40" r="11" />
+        </svg>
+        <button id="btn-shuffle" class="wheel-center-btn" type="button" aria-label="Shuffle Letters">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M4 8H9L15 16H20M20 16L17.5 13.5M20 16L17.5 18.5M4 16H9L11 13.4M13 10.6L15 8H20M20 8L17.5 5.5M20 8L17.5 10.5"/>
+          </svg>
+        </button>
+        <div id="wheel-nodes"></div>
+      </div>
+    </div>
+
+    <!-- Power-Up & Bonus Dewdrop Jar Dock -->
+    <footer class="powerup-dock">
+      <button id="btn-bonus-jar" class="dock-btn jar" type="button" aria-label="Bonus Dewdrop Jar">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="7" y="4" width="10" height="3" rx="1.2" fill="#D98A2B"/>
+          <path fill="rgba(255,244,200,0.9)" stroke="#9A611C" stroke-width="1.6" d="M6.5 7H17.5L18.5 10V18.5C18.5 20 17.3 21 15.8 21H8.2C6.7 21 5.5 20 5.5 18.5V10L6.5 7Z"/>
+          <path fill="#F5B82E" d="M7.2 14.5H16.8V18.3C16.8 19.1 16.2 19.6 15.4 19.6H8.6C7.8 19.6 7.2 19.1 7.2 18.3V14.5Z"/>
+        </svg>
+        <span class="dock-label">Jar</span>
+        <span class="dock-badge" id="jar-badge">0/5</span>
+      </button>
+
+      <button id="btn-hint" class="dock-btn" type="button" aria-label="Petal Hint">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#FFE066" stroke="#8F5A0B" stroke-width="1.5" d="M12 3C8.4 3 5.8 5.6 5.8 9C5.8 11.2 7 13.1 8.6 14.2L9.2 16.5H14.8L15.4 14.2C17 13.1 18.2 11.2 18.2 9C18.2 5.6 15.6 3 12 3Z"/>
+          <rect x="9.5" y="17.6" width="5" height="2.6" rx="1" fill="#A67438"/>
+        </svg>
+        <span class="dock-label">Hint</span>
+        <span class="dock-badge" id="hint-badge">3</span>
+      </button>
+
+      <button id="btn-sunbeam" class="dock-btn" type="button" aria-label="Sunbeam Reveal 3 Letters">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.6" fill="#FFD859" stroke="#9B5E0B" stroke-width="1.4"/>
+          <path stroke="#FFE885" stroke-width="2.2" stroke-linecap="round" d="M12 2.5V5M12 19V21.5M2.5 12H5M19 12H21.5M5.3 5.3L7.1 7.1M16.9 16.9L18.7 18.7M18.7 5.3L16.9 7.1M7.1 16.9L5.3 18.7"/>
+        </svg>
+        <span class="dock-label">Beam</span>
+        <span class="dock-badge" id="sunbeam-badge">1</span>
+      </button>
+
+      <button id="btn-magnet" class="dock-btn" type="button" aria-label="Dewdrop Magnet">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="none" stroke="#E85A71" stroke-width="3.4" stroke-linecap="round" d="M6.5 6V12.5C6.5 15.6 9 18 12 18C15 18 17.5 15.6 17.5 12.5V6"/>
+          <rect x="4.8" y="4" width="3.4" height="3.2" rx="0.8" fill="#FFF2A6"/>
+          <rect x="15.8" y="4" width="3.4" height="3.2" rx="0.8" fill="#FFF2A6"/>
+        </svg>
+        <span class="dock-label">Magnet</span>
+        <span class="dock-badge" id="magnet-badge">1</span>
+      </button>
+
+      <button id="btn-free-hint" class="dock-btn ad" type="button" aria-label="Watch Ad for Free Hint">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="3.5" fill="#46A84C" stroke="#1E5C25" stroke-width="1.5"/>
+          <polygon points="10,8.5 16.5,12 10,15.5" fill="#FFFDF5"/>
+        </svg>
+        <span class="dock-label">Free Hint</span>
+        <span class="dock-badge ad-tag">AD</span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- ==================== LEVEL WIN MODAL ==================== -->
+  <div id="modal-win" class="modal" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="modal-card win-card">
+      <div class="win-bloom-crest" aria-hidden="true">
+        <svg viewBox="0 0 80 80" class="win-svg">
+          <circle cx="40" cy="18" r="14" fill="#FFB3C6"/>
+          <circle cx="61" cy="33" r="14" fill="#FFB3C6"/>
+          <circle cx="53" cy="58" r="14" fill="#FFB3C6"/>
+          <circle cx="27" cy="58" r="14" fill="#FFB3C6"/>
+          <circle cx="19" cy="33" r="14" fill="#FFB3C6"/>
+          <circle cx="40" cy="40" r="13" fill="#FFE066"/>
+        </svg>
+      </div>
+      <h2 id="win-title" class="modal-title">Garden Bloomed!</h2>
+      <p id="win-subtitle" class="modal-sub">Level 1 Complete</p>
+
+      <div class="win-stats-grid">
+        <div class="win-stat">
+          <span class="ws-label">Dewdrops</span>
+          <strong class="ws-val" id="win-coins">+45</strong>
+        </div>
+        <div class="win-stat">
+          <span class="ws-label">Golden Dew</span>
+          <strong class="ws-val" id="win-golden">2</strong>
+        </div>
+        <div class="win-stat">
+          <span class="ws-label">Win Streak</span>
+          <strong class="ws-val" id="win-streak">1</strong>
+        </div>
+      </div>
+
+      <button id="btn-win-double" class="btn-amber-3d full" type="button">
+        <span>Watch Ad for +35 Bonus Dewdrops</span>
+      </button>
+      <button id="btn-next-level" class="btn-primary-3d full" type="button">
+        <span id="btn-next-label">NEXT LEVEL</span>
+      </button>
+      <button id="btn-win-menu" class="btn-link" type="button">Back to Garden Home</button>
+    </div>
+  </div>
+
+  <!-- ==================== SHOP / IAP MODAL ==================== -->
+  <div id="modal-shop" class="modal" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+    <div class="modal-card shop-card">
+      <div class="modal-header">
+        <h2 id="shop-title" class="modal-title">Garden Shop</h2>
+        <button class="modal-close" data-close-modal="modal-shop" type="button" aria-label="Close Shop">
+          <svg viewBox="0 0 24 24" class="ico-sm"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6L18 18M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <button id="btn-shop-free-coins" class="shop-free-banner" type="button">
+        <div>
+          <strong>Free Garden Dewdrops</strong>
+          <span>Watch a short video for +35 Dewdrops</span>
+        </div>
+        <span class="price-pill green">FREE</span>
+      </button>
+
+      <div id="shop-list" class="shop-list"></div>
+
+      <div class="shop-footer">
+        <button id="btn-restore-iap" class="btn-wood-3d full" type="button">Restore Purchases</button>
+        <p id="shop-status" class="shop-status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HOW TO PLAY (?) MODAL ==================== -->
+  <div id="modal-help" class="modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card help-card">
+      <div class="modal-header">
+        <h2 id="help-title" class="modal-title">How to Play</h2>
+        <button class="modal-close" data-close-modal="modal-help" type="button" aria-label="Close Guide">
+          <svg viewBox="0 0 24 24" class="ico-sm"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6L18 18M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="help-cards">
+        <div class="help-item">
+          <div class="help-num">1</div>
+          <div>
+            <strong>Drag or Tap Letters</strong>
+            <p>Swipe across the wooden wheel — or tap letters and press the green check — to spell hidden crossword words.</p>
+          </div>
+        </div>
+        <div class="help-item">
+          <div class="help-num">2</div>
+          <div>
+            <strong>Grow Your Bloom Multiplier</strong>
+            <p>Chain valid words without mistakes to climb from x1 to Sunburst x4 and multiply your Dewdrop rewards.</p>
+          </div>
+        </div>
+        <div class="help-item">
+          <div class="help-num">3</div>
+          <div>
+            <strong>Golden Dewdrop Tiles &amp; Jar</strong>
+            <p>Uncover glowing Golden Dewdrop cells for bonus cascades. Extra real words fill your Dewdrop Jar for +2 bonus Dewdrops!</p>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary-3d full" data-close-modal="modal-help" type="button">Got It!</button>
+    </div>
+  </div>
+
+  <!-- ==================== THEMES MODAL ==================== -->
+  <div id="modal-themes" class="modal" role="dialog" aria-modal="true" aria-labelledby="themes-title">
+    <div class="modal-card themes-card">
+      <div class="modal-header">
+        <h2 id="themes-title" class="modal-title">Garden Themes</h2>
+        <button class="modal-close" data-close-modal="modal-themes" type="button" aria-label="Close Themes">
+          <svg viewBox="0 0 24 24" class="ico-sm"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6L18 18M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div id="themes-list" class="themes-list"></div>
+    </div>
+  </div>
+
+  <!-- ==================== BONUS JAR MODAL ==================== -->
+  <div id="modal-bonus" class="modal" role="dialog" aria-modal="true" aria-labelledby="bonus-title">
+    <div class="modal-card bonus-card">
+      <div class="modal-header">
+        <h2 id="bonus-title" class="modal-title">Bonus Dewdrop Jar</h2>
+        <button class="modal-close" data-close-modal="modal-bonus" type="button" aria-label="Close Bonus Jar">
+          <svg viewBox="0 0 24 24" class="ico-sm"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6L18 18M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="modal-sub" id="bonus-jar-desc">Find extra English words to fill your jar and earn +2 Dewdrops!</p>
+      <div id="bonus-words-chips" class="bonus-chips"></div>
+    </div>
+  </div>
+
+  <!-- ==================== BOOSTER SHORTFALL MODAL (Watch Ad / Shop) ==================== -->
+  <div id="modal-booster" class="modal" role="dialog" aria-modal="true" aria-labelledby="booster-title">
+    <div class="modal-card booster-card">
+      <div class="modal-header">
+        <h2 id="booster-title" class="modal-title">Need Dewdrops</h2>
+        <button class="modal-close" data-close-modal="modal-booster" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" class="ico-sm"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6L18 18M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="modal-sub" id="booster-desc">Watch a short video to use this booster for free.</p>
+      <button id="btn-booster-ad" class="btn-primary-3d full" type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="3.5" fill="#FFFDF5" opacity="0.25"/>
+          <polygon points="10,8 16.5,12 10,16" fill="#FFFDF5"/>
+        </svg>
+        <span id="booster-ad-label">Watch Ad for Free Hint</span>
+      </button>
+      <button id="btn-booster-shop" class="btn-amber-3d full" type="button">Get Dewdrops in Shop</button>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
