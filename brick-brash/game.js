@@ -375,7 +375,7 @@ function showGameOver(info) {
 
 function renderArmory() {
   const list = $('armoryList');
-  list.innerHTML = CANNONS.map((c) => {
+  list.innerHTML = CANNONS.filter((c) => !c.exclusiveStarterPack || save.ownedCannons.includes(c.id)).map((c) => { // YT Playables: no Starter Pack
     const owned = save.ownedCannons.includes(c.id);
     const equipped = save.equippedCannon === c.id;
     const btnText = equipped
@@ -439,7 +439,7 @@ function renderShop() {
       <button id="shopFreeCoinsBtn" class="item-buy-btn shop-ad-btn">+${ECONOMY.shopAdCoins} COINS</button>
     </div>
   `;
-  const iapCards = IAP_PRODUCTS.map((p) => {
+  const iapCards = [].map((p) => { // YT Playables build: real-money IAP cards removed
     const ownedNonCons =
       (p.grant.adsRemoved && !p.grant.starterPack && save.adsRemoved) ||
       (p.grant.starterPack && save.starterPackOwned);

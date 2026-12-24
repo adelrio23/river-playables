@@ -470,7 +470,42 @@ function updateUI() {
 function renderShopItems() {
   const list = $('shopItemsList');
   list.innerHTML = '';
-  for (const item of storeProducts) {
+  // YT Playables build: no real-money IAP. Offer an opt-in rewarded video instead.
+  const freeRow = document.createElement('div');
+  freeRow.className = 'shop-item featured yt-free-card';
+  freeRow.innerHTML = `
+      <div class="shop-item-left">
+        <div class="shop-item-ico"><span class="ico">${ICONS.video || ICONS.coin}</span></div>
+        <div class="shop-item-info">
+          <span class="shop-item-badge">FREE BONUS</span>
+          <span class="shop-item-title">+35 Free Prism Coins</span>
+          <span class="shop-item-sub">Watch a short video for instant bonus coins.</span>
+        </div>
+      </div>
+      <button class="shop-buy-btn yt-free-btn" id="shopFreeCoinsBtn" type="button">WATCH</button>
+    `;
+  list.appendChild(freeRow);
+  freeRow.querySelector('#shopFreeCoinsBtn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    sfxClick();
+    btn.disabled = true;
+    try {
+      const res = await showRewardedAd();
+      if (res && res.rewarded) {
+        save.coins += 35;
+        persistSave();
+        sfxCoin();
+        updateUI();
+        $('shopCoinsVal').textContent = String(save.coins);
+        showToast('+35 Free Prism Coins!');
+      } else {
+        showToast('Ad not ready yet. Try again shortly!');
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  for (const item of []) {
     const isStarter = item.id.endsWith('.starter_pack');
     const isRemoveAds = item.id.endsWith('.remove_ads');
     const owned = (isStarter && save.starterPackOwned) || (isRemoveAds && save.removeAds);

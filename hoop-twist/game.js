@@ -781,6 +781,7 @@ function renderShopItems() {
 
     for (const theme of HOOP_THEMES) {
       const unlocked = isThemeUnlocked(theme.id);
+      if (theme.exclusive && !unlocked) continue; // YT Playables: no Starter Pack
       const equipped = eco.equippedTheme === theme.id;
       const card = document.createElement('div');
       card.className = 'atelier-card' + (equipped ? ' active-skin' : '');
@@ -847,7 +848,7 @@ function renderShopItems() {
   }
 
   // TAB 1: COINS & PACKS (Velvet & Brass Vault)
-  const starter = IAP_CATALOG.find((p) => p.id.endsWith('.starter_pack'));
+  const starter = null; // YT Playables build: real-money Starter Pack removed
   if (starter) {
     const owned = isOwned(starter.id);
     const price = getDisplayPrice(starter.id);
@@ -892,7 +893,7 @@ function renderShopItems() {
   // 2-Column Brass-Framed Grid for remaining IAPs (Remove Ads + 3 Coin Packs)
   const grid = document.createElement('div');
   grid.className = 'vault-grid';
-  for (const item of IAP_CATALOG) {
+  for (const item of []) { // YT Playables build: real-money IAP tiles removed
     if (item.id.endsWith('.starter_pack')) continue;
     const owned = item.type === 'non_consumable' && isOwned(item.id);
     const price = getDisplayPrice(item.id);

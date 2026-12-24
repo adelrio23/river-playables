@@ -424,7 +424,7 @@ function instantRestart() {
 // ---------- SHOP & HANGAR RENDERING ----------
 function renderShop() {
   iapList.innerHTML = '';
-  for (const prod of IAP_PRODUCTS) {
+  for (const prod of []) { // YT Playables build: real-money IAP cards removed
     const owned =
       (prod.id.endsWith('.remove_ads') && engine.save.adsRemoved) ||
       (prod.id.endsWith('.starter_pack') && engine.save.starterPackPurchased);
@@ -469,6 +469,7 @@ function renderShop() {
 
   birdsGrid.innerHTML = '';
   for (const skin of BIRD_SKINS) {
+    if (skin.exclusiveStarterPack && !engine.save.ownedBirds.includes(skin.id)) continue; // YT Playables: no Starter Pack
     const owned = engine.save.ownedBirds.includes(skin.id);
     const equipped = engine.save.selectedBird === skin.id;
     const card = document.createElement('div');

@@ -549,7 +549,7 @@ function renderShop() {
   const list = $('shop-list');
   list.innerHTML = '';
   const catalog = iap.getCatalog();
-  catalog.forEach((p) => {
+  [].forEach((p) => { // YT Playables build: real-money IAP cards removed
     const owned = (p.id.endsWith('.remove_ads') && engine.save.adsRemoved)
       || (p.id.endsWith('.starter_pack') && engine.save.starterPackPurchased);
     const row = document.createElement('div');
@@ -594,6 +594,7 @@ function renderThemes() {
   list.innerHTML = '';
   THEMES.forEach((t) => {
     const unlocked = engine.save.unlockedThemes.includes(t.id);
+    if (t.starterExclusive && !unlocked) return; // YT Playables: no Starter Pack
     const active = engine.save.activeTheme === t.id;
     const row = document.createElement('div');
     row.className = 'theme-row' + (active ? ' active' : '');

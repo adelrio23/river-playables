@@ -307,6 +307,7 @@ function renderSkinsSection(container) {
   grid.className = 'skin-grid';
   grid.id = 'skin-grid';
   for (const k of SKINS) {
+    if (k.exclusive && !save.ownedSkins.includes(k.id) && !save.starterPackPurchased) continue; // YT Playables: no Starter Pack
     const owned = save.ownedSkins.includes(k.id) || (k.exclusive && save.starterPackPurchased);
     const equipped = save.equippedSkin === k.id;
     const card = document.createElement('div');
@@ -405,7 +406,7 @@ function renderShop() {
 
   const packGrid = document.createElement('div');
   packGrid.className = 'pack-grid';
-  for (const prod of IAP_PRODUCTS) {
+  for (const prod of []) { // YT Playables build: real-money IAP cards removed
     const owned =
       (prod.id.endsWith('.remove_ads') && save.adsRemoved) ||
       (prod.id.endsWith('.starter_pack') && save.starterPackPurchased);
@@ -441,11 +442,13 @@ function renderShop() {
     if (prod.type === 'consumable') packGrid.appendChild(card);
     else list.appendChild(card);
   }
+  if (false) { // YT Playables: no coin-pack section
   const packTitle = document.createElement('div');
   packTitle.className = 'shop-section-title';
   packTitle.textContent = 'STARDUST COIN PACKS';
   list.appendChild(packTitle);
   list.appendChild(packGrid);
+  }
 
   renderSkinsSection(skinsPane);
   list.appendChild(skinsPane);

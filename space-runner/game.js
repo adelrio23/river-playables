@@ -725,7 +725,7 @@ const SHOP_ART = {
 function renderShop() {
   document.getElementById('shop-coin-val').textContent = String(save.coins);
   const list = document.getElementById('shop-list');
-  const cards = getCatalog().map((item) => {
+  const cards = [].map((item) => { // YT Playables build: real-money IAP cards removed
     const owned = item.type === 'non_consumable' && isOwned(item.id);
     const featured = item.key === 'starter_pack';
     const ribbon = item.badge

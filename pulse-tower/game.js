@@ -560,7 +560,7 @@ function renderShop() {
   // Store IAP list
   const iapList = $('iapList');
   iapList.innerHTML = '';
-  for (const prod of IAP_PRODUCTS) {
+  for (const prod of []) { // YT Playables build: real-money IAP cards removed
     const isOwned =
       (prod.id.endsWith('.remove_ads') && save.adsRemoved) ||
       (prod.id.endsWith('.starter_pack') && save.starterPackPurchased);
